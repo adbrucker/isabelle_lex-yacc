@@ -50,7 +50,7 @@
 
 
 theory ARM
-  imports "ARM_Parser" "ARM_AnaEval"
+  imports "ARM_Parser" "ARM_AnaEval" "ARM_Flow"
   keywords "arm" "arm_stmt" "arm_ident" "arm_expr" :: thy_decl
   and      "arm_file" :: thy_load
   and      "arm_reject" "arm_stmt_reject" "arm_ident_reject" "arm_expr_reject" :: diag
@@ -143,6 +143,7 @@ fun string_of_root (ARM_Ast.Id id) =
 fun full_eval_and_store root text thy =
     let
       val (thy', antiq_evals) = AnaEval.analyse_and_eval root thy
+      val _ = ARM_Flow.report_root thy' root
       val sorted_evals =
         sort (fn ((l1, _), (l2, _)) => Int.compare (l1, l2)) antiq_evals
       val context_for_store =

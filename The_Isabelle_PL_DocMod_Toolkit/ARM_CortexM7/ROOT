@@ -16,6 +16,8 @@ session "ARM_CortexM7" (AFP) = HOL +
     ARM_Parser
     ARM_Env
     ARM_AnaEval
+    ARM_Flow
     ARM (global)
     ARM_Tests
     ARM_Cmd_Tests
+    ARM_Flow_Tests

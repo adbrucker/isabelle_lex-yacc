@@ -303,6 +303,88 @@ table2:
 end:
 \<close>
 
+subsection\<open>Register Define-Use Navigation\<close>
+
+text\<open>
+  The names of \<open>\<section>2.2\<close> are only a part of what binds the lines of an assembly program: the
+  \<^emph>\<open>registers\<close> carry the values from one instruction to the next. \<^verbatim>\<open>ARM_Flow.thy\<close> adds a
+  second kind of navigation, from the use of a register to the instructions that may have written
+  the value it holds, and back: a \<^emph>\<open>reaching-definitions analysis\<close> on the control-flow graph of the
+  unit. In the editor, hovering a register that is read lists the places that may have written it
+  (the hyperlink, a click, goes to the textually first); hovering a register that is written lists
+  the places that may read the value. The flags N, Z, C, V, Q, GE and \<open>fpscr\<close> are locations like
+  the others, written by \<open>cmp\<close>, \<open>adds\<close>, \<open>vcmp\<close>, ..., and read by the condition of an instruction: the
+  mnemonic of \<open>bne\<close> or \<open>moveq\<close> is linked to the instructions that may have set the flags it reads.
+
+  \<^item> \<^bold>\<open>The roles of the operands.\<close> A table, checked to cover all 268 opcodes, says for each operand
+    whether the instruction writes it, reads it, or both. It is what the assembly manual says,
+    with its habits: \<open>add r0, r1\<close> is \<open>add r0, r0, r1\<close> and reads \<open>r0\<close>; \<open>movt\<close>, the multiply-accumulates
+    (\<open>mla\<close>, \<open>smlal\<close>, \<open>vmla\<close>) and \<open>bfi\<close> read their destination; \<open>push\<close> reads and \<open>pop\<close> writes the
+    registers of its list (and both use \<open>sp\<close>); a memory operand reads its base and index, and the
+    write-back \<open>[r0, #4]!\<close> or the post-increment \<open>[r0], #4\<close> writes the base; \<open>umull\<close> writes two
+    registers. \<open>d0\<close> is \<open>s0\<close> and \<open>s1\<close>. An alias of \<open>.req\<close> is its register.
+  \<^item> \<^bold>\<open>The graph.\<close> One node per instruction. Branches go to their target (labels, \<open>1b\<close>, \<open>1f\<close>);
+    a conditional branch and \<open>cbz\<close> also fall through; \<open>tbb\<close> and \<open>tbh\<close> go to the labels of the table
+    of data that follows; the branches of \<open>.if\<close> join and \<open>.rept\<close> loops. A \<^emph>\<open>conditional\<close> instruction
+    writes \<^emph>\<open>weakly\<close>: the earlier definitions still reach. \<open>bx lr\<close>, \<open>pop {..., pc}\<close> and \<open>mov pc, lr\<close>
+    return; \<open>bx r3\<close>, \<open>ldr pc, ...\<close> and a branch to a symbol of another file leave the unit, and are
+    listed as \<^emph>\<open>unresolved\<close>.
+  \<^item> \<^bold>\<open>The assumptions\<close> are the usual ones of reading code. No code modifies itself. The entries of
+    the graph are the first instruction, the labels marked as functions (\<open>.type\<close>, \<open>.thumb_func\<close>, the
+    target of a \<open>bl\<close>, an address taken by \<open>ldr r0, =f\<close> or \<open>.word f\<close> outside the debug sections) and the
+    instructions that no branch reaches. At an entry \<open>r0\<close>-\<open>r11\<close>, \<open>sp\<close>, \<open>lr\<close> and \<open>s0\<close>-\<open>s31\<close> are assumed to
+    hold a value (arguments, callee-saved registers), while \<open>r12\<close> and the flags are not. A \<open>bl\<close> reads the
+    argument registers and redefines \<open>r0\<close>-\<open>r3\<close>, \<open>r12\<close>, \<open>lr\<close>, \<open>s0\<close>-\<open>s15\<close> and the flags. A return reads the
+    result and the callee-saved registers. Memory is not tracked.
+
+  The analysis runs after the binding in every \<open>arm\<close>, \<open>arm_stmt\<close> and \<open>arm_file\<close>, unless the theory
+  option \<open>arm_flow\<close> is false. Its result can be asked for in ML:
+  \<^ML>\<open>ARM_Flow.reaching\<close> gives for each read of a register the line, the register and the lines of the
+  instructions that may have written it (\<open>0\<close>: the value at an entry; \<open>-1\<close>: none), \<^ML>\<open>ARM_Flow.readers\<close>
+  the same the other way round, \<^ML>\<open>ARM_Flow.diagnostics\<close> the reads that may be uninitialised and the
+  definitions that no one reads, \<^ML>\<open>ARM_Flow.unresolved\<close> the jumps out of the unit.
+\<close>
+
+arm\<open>
+sum:
+    movs r1, #0
+1:  adds r1, r1, r0
+    subs r0, r0, #1
+    bne 1b
+    mov r0, r1
+    bx lr
+\<close>
+
+ML\<open>
+local
+  val sum_lines = ["sum:", "    movs r1, #0", "1:  adds r1, r1, r0", "    subs r0, r0, #1",
+                   "    bne 1b", "    mov r0, r1", "    bx lr"]
+  val pos = Position.put_id "4711" Position.start
+  val source = Input.source false (String.concatWith "\n" sum_lines ^ "\n") (pos, pos)
+  val root = the (ARM_Parse.parse_quiet ARM_Parse.Entry_File @{context} source)
+  val res = the (ARM_Flow.analyse_root root)
+in
+  (* line 3 reads r1 (written on line 2 and, round the loop, on line 3) and r0 (the argument, or
+     line 4); line 6 reads the r1 that line 3 wrote; line 7 the lr at the entry *)
+  val _ = @{assert} (ARM_Flow.reaching res =
+    [(3, "r1", [2, 3]), (3, "r0", [0, 4]), (4, "r0", [0, 4]), (6, "r1", [3]), (7, "lr", [0])])
+  (* the condition of the branch reads the flags the subtraction wrote *)
+  val _ = @{assert} (ARM_Flow.reaching_flags res = [(5, "Z", [4])])
+  (* and the other way round: the r0 of the subtraction is the loop counter, read by the addition
+     and by the subtraction itself; the r0 of line 6 is the result, read by the return, which also
+     reads r1 (the second register of a 64 bit result) *)
+  val _ = @{assert} (ARM_Flow.readers res =
+    [(2, "r1", [3]), (3, "r1", [3, 6, 7]), (4, "r0", [3, 4]), (6, "r0", [7])])
+end
+\<close>
+
+text\<open>
+  On this program the hover on the second \<open>r1\<close> of \<open>adds r1, r1, r0\<close> lists \<open>movs r1, #0\<close> and
+  \<open>adds\<close> itself; the hover on \<open>bne\<close> lists \<open>subs\<close>, which set the flags; and the hover on \<open>lr\<close> in
+  \<open>bx lr\<close> says that the register holds its value at the entry of \<open>sum\<close>. A program that reads a register
+  that no path has written is reported by the option \<open>arm_flow_warnings\<close>.
+\<close>
+
 subsection\<open>Programmable ARM-Antiquotations, and Handlers\<close>
 
 text\<open>
@@ -815,6 +897,12 @@ text\<open>
   \<^item> \<^bold>\<open>Directives are generic.\<close> Every directive takes expressions, strings and \<open>%words\<close> separated by
     commas, but \<open>.file\<close> and \<open>.loc\<close>, which take the rest of the line; the binary operator \<open>!\<close> (or-not)
     of the assembler is not supported, \<open>!\<close> being the write-back marker. \<open>.include\<close> is not followed.
+  \<^item> \<^bold>\<open>The define-use analysis is indicative.\<close> It over-approximates the control flow, tracks no
+    memory (a value stored to the stack and loaded again is a new definition), does not follow a
+    jump through a register, a computed \<open>pc\<close> or a call (it assumes the standard calling convention at
+    a \<open>bl\<close>), does not expand macros (a macro call reads and weakly writes its register arguments)
+    and assumes that no code modifies itself. Whether a read is reported as uninitialised depends on
+    the entries it assumes.
   \<^item> \<^bold>\<open>Names.\<close> A name that resolves nowhere is silently left unmarked. A register alias is a symbol
     until the analysis resolves it, and the analysis resolves it only from its \<open>.req\<close> on.
   \<^item> \<^bold>\<open>Contract-free.\<close> Assembly has no contract language, and the front-end adds none: what a

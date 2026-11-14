@@ -51,6 +51,22 @@ The concepts are those of the C11 project, carried over one for one:
   parameters) and the macro parameters, wherever `\name` stands in a word (`mov r\n, #\v`,
   `\name\():`). Names that resolve nowhere (the symbols of other files, of the linker script) are not
   marked.
+* **Register define-use navigation** (`ARM_Flow.thy`): a reaching-definitions analysis on the
+  control-flow graph of the instructions. Hovering a register that is *read* lists the instructions
+  that may have written the value (a click goes to the textually first), a register that is
+  *written* lists the instructions that may read it; the flags are registers of their own, so the
+  mnemonic of a conditional instruction (`bne`, `moveq`, `adc`) is linked to the instructions that
+  may have set the flags. The table of the operands tells for each of the 268 opcodes which operand
+  is written, read, or both (`add r0, r1`, `movt`, `mla`, the lists of `push`/`ldm`, the write-back
+  of `[r0], #4`); `d0` is `s0` and `s1`; aliases (`.req`) denote their register. Conditional
+  instructions write weakly, branches, `cbz`, jump tables (`tbb`), `.if` and `.rept` make the graph;
+  the entries are the first instruction, the functions (`.type`, `.thumb_func`, `bl` targets,
+  addresses taken) and what no branch reaches. It is indicative, and rests on the usual assumptions:
+  no code that modifies itself, the standard calling convention at a `bl` and at an entry (`r0`-`r11`,
+  `sp`, `lr` and `s0`-`s31` hold something there, `r12` and the flags do not), no tracking of memory,
+  macros not expanded. Switched off by `declare [[arm_flow = false]]`; `declare
+  [[arm_flow_warnings = true]]` prints the reads that may be uninitialised and the definitions
+  nobody reads.
 * **Antiquotations** in comments, `@@ tag[navi](level) \<open>body\<close>` (also `//@ ...` and
   `/*@ ... */`; the first `@` is the comment), with the same navigation (`u`, `U`, `r`, `d`), the
   evaluation levels and the eight standard antiquotations as in the other front-ends
@@ -89,8 +105,10 @@ end
 | `ARM_Ast.thy`, `arm_ast.ML`, `arm_isa.ML`, `arm_pp.ML` | the abstract syntax tree (registers, opcodes, conditions, operands, statements), the decoding of mnemonics and registers, the pretty-printer |
 | `ARM_Env.thy` | environment (`ARMEnv`), AST store, antiquotation registry |
 | `ARM_AnaEval.thy` | scoped analysis: hyperlinking, navigation, antiquotation dispatch, standard antiquotations |
+| `ARM_Flow.thy` | the register define-use analysis: operand roles of the opcodes, the control-flow graph, reaching definitions, the markup and the diagnostics |
 | `ARM_Tests.thy` | parser-level tests (round trip, decoding, expressions, macros, comments) and the corpus test |
 | `ARM_Cmd_Tests.thy` | command-level tests: binding, navigation, levels, `arm_file`, export, backend |
+| `ARM_Flow_Tests.thy` | tests of the define-use analysis (programs of a few lines with the expected reaching definitions), and its corpus check |
 | `examples/` | Cortex-M7 programs (startup code, `memcpy`, macros, floating point, a context switch), read by `arm_file` in the tests |
 | `manual/` | the manual (`ARM_Manual.thy`, a sub-session with live examples) |
 
@@ -124,6 +142,13 @@ ARM_SRC=/path/to/the/s/files isabelle build -d ARM_CortexM7 ARM_CortexM7
 test used 46 files, 34\,000 lines.) Every file is read, printed back with the very tokens of the
 source, and read again to the same text. The examples are checked by the assembler:
 `clang --target=thumbv7em-none-eabihf -mcpu=cortex-m7 -c examples/*.s`.
+
+`ARM_Flow_Tests.thy` gives programs of a few lines with the expected result of the define-use
+analysis (which lines may have written the value a line reads), checks that the table of operand
+roles covers every opcode, and reads the corpus as well: the output of a compiler is well formed, so
+the reads that the analysis finds uninitialised (a handful in 46 files, all of `r12` or of flags
+that the compiler itself marks as `implicit-def`) and the definitions it finds dead (an `lsls` run
+only for its flags) measure the table; the summary is written to `$ARM_TEST_LOG.flow`.
 
 `ARM_Cmd_Tests.thy` counts the entity markups for each scoping rule and exercises navigation,
 levels, `arm_file` on `examples/`, export and the backend hook. `arm_export` writes `.s` files next
