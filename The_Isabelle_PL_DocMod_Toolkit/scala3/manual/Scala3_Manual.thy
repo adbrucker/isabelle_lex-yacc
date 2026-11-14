@@ -540,13 +540,43 @@ text\<open>
 \<close>
 
 text\<open>
-  An expression is set inline, as in @{scala3 \<open>(a + b) * c\<close>}; a program is set as a block, here with
-  numbers:
+  What belongs to Scala 3 is the lexical description the layout works with, and the reading of the
+  text. The first consists of the keywords of Scala 3, the comments (\<open>//\<close>, and
+  \<open>/* */\<close> which nest) and the strings and characters. The second is the one of the
+  parser of the front-end, as for its commands: with \<open>checking_level\<close> 1 the text is
+  read as a compilation unit, or else as an expression, or else as a type; the first that accepts
+  the text is the one that counts, and if none does the error is that of the first.
+
+  Some things are worth knowing. The layout does not use the lexer of the parser: it finds keywords,
+  comments and strings by their spelling, as the package \<^verbatim>\<open>listings\<close> does, so a word that is a
+  keyword only in some places is set as a keyword wherever it stands, and with
+  \<open>checking_level\<close> 0 a text that is not Scala 3 is set all the same. A fragment that is set inline
+  with \<open>checking_level\<close> 1 or 2 is what the pretty printer makes of the tree, so its blanks and line
+  breaks are the printer's and not the text's; \<open>display\<close> keeps those of the text. The numbering
+  counts the listings of a theory by their place in the text, so evaluating one again (as the editor
+  does) does not change the numbers; in an editor session the numbers of the later listings are right
+  once the theory has been evaluated again, after a listing before them has been removed. With the
+  package \<^verbatim>\<open>xcolor\<close> the keywords are in the colour of the keywords of Isabelle/jEdit, unless the
+  document sets another in \<^verbatim>\<open>\isakeyword\<close>, and the comments in the colour of its comments.
+  The language-independent part is \<^verbatim>\<open>Isabelle_Lex-Yacc/Doc_Listing.thy\<close>; another front-end
+  gets the antiquotation by giving it its lexical description and a function that reads a text.
+\<close>
+
+text\<open>
+  \<^bold>\<open>A small example.\<close> An expression is set inline: written
+  \<^verbatim>\<open>@{scala3 "(a + b) * c"}\<close> it gives @{scala3 \<open>(a + b) * c\<close>}. A program is set as a block with
+  \<open>display\<close>, here with \<open>numbering\<close>; written
+
+  \<^verbatim>\<open>@{scala3 [display, numbering] "val x = 1 // one
+def inc(n: Int): Int = n + 1"}\<close>
+
+  it gives
 
   @{scala3 [display, numbering] \<open>val x = 1 // one
 def inc(n: Int): Int = n + 1\<close>}
 
-  and one that goes on from there, in small type, with the antiquotation of a term in a comment:
+  and a second one, which goes on from there with the numbers, in small type, and with the
+  antiquotation of a term in a comment (\<^verbatim>\<open>[display, numbering, size=tiny]\<close>):
 
   @{scala3 [display, numbering, size=tiny] \<open>//@ term \<open>(8::nat) * 4\<close>
 val x = 1 // one
