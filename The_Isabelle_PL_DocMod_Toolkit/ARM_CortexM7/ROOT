@@ -21,3 +21,4 @@ session "ARM_CortexM7" (AFP) = HOL +
     ARM_Tests
     ARM_Cmd_Tests
     ARM_Flow_Tests
+    ARM_Listing_Tests

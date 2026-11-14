@@ -59,6 +59,17 @@ The concepts are those of the C11 project, carried over one for one:
   same navigation (`u`, `U`, `r`, `d`), evaluation levels and the eight standard antiquotations as
   in the other front-ends (`probe_jenv`, `probe_ast`, `highlight`, `term`, `ML`, `text`,
   `definition`, `lemma`). The `@param` and `@return` of Javadoc are not antiquotations.
+* **Listings in documents**: the document antiquotation `@{java [options] "<text>"}` sets a
+  fragment of Java in a document with the layout of a program listing (inspired by the LaTeX
+  package `listings`, which is not used, so as not to enlarge the LaTeX footprint). The options
+  are `display` (inline, as the pretty printer prints the tree, or a block as written),
+  `checking_level` (0: not read, 1: syntax checked, the default, 2: syntax and context checked, on
+  the environment of the theory), `numbering` (numbers the lines of a block; the count goes on
+  from fragment to fragment and starts from 1 again after the reset of the environment) and `size`
+  (`tiny`, `normal`, `large`). Keywords come in the keyword style of Isabelle (and its colour with
+  `xcolor`); the antiquotations for terms and types in comments are set with the standard layout,
+  any other antiquotation is an error there. The language-independent part is `Doc_Listing.thy` of
+  the engine, `../../Isabelle_Lex-Yacc`.
 * **Commands**: `java` (a compilation unit: ordinary, modular or compact), `java_decl` (member
   declarations without a class around them), `java_stmt` (block statements), `java_expr`,
   `java_type`, `java_ident`, `java_file` (an external `.java` file), the silent negative-test
@@ -96,6 +107,7 @@ end
 | `Java_AnaEval.thy` | scoped analysis: hyperlinking, navigation, antiquotation dispatch, standard antiquotations |
 | `Java_Tests.thy` | parser-level tests (round trip, idempotence, the decisions of the stream, rejection) and the JDK corpus |
 | `Java_Cmd_Tests.thy` | command-level tests: binding, navigation, levels, `java_file`, export, backend |
+| `Java_Listing_Tests.thy` | tests of the document antiquotation `@{java}`: inline and block, the options, numbering, errors |
 | `manual/` | the manual (`Java_Manual.thy`, a sub-session `Java_Manual` with live examples; `ROOTS` makes it visible to `-d Java25`) |
 | `examples/` | Java programs (`Hello`, `Stack`, `Shapes`, `Flow`, a compact source file, a module declaration), read by `java_file` in the tests |
 

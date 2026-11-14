@@ -13,3 +13,4 @@ session "Scala3" (AFP) = HOL +
     Scala3 (global)
     Scala3_Tests
     Scala3_Cmd_Tests
+    Scala3_Listing_Tests

@@ -42,6 +42,17 @@ The concepts are those of the C11 project, carried over one for one:
   `U`, `r`, `d`), evaluation levels and the eight standard antiquotations as in
   the other front-ends (`probe_aenv`, `probe_ast`, `highlight`, `term`, `ML`,
   `text`, `definition`, `lemma`).
+* **Listings in documents**: the document antiquotation `@{adaspark [options] "<text>"}` sets a
+  fragment of Ada/SPARK in a document with the layout of a program listing (inspired by the LaTeX
+  package `listings`, which is not used, so as not to enlarge the LaTeX footprint). The options
+  are `display` (inline, as the pretty printer prints the tree, or a block as written),
+  `checking_level` (0: not read, 1: syntax checked, the default, 2: syntax and context checked, on
+  the environment of the theory), `numbering` (numbers the lines of a block; the count goes on
+  from fragment to fragment and starts from 1 again after the reset of the environment) and `size`
+  (`tiny`, `normal`, `large`). Keywords come in the keyword style of Isabelle (and its colour with
+  `xcolor`); the antiquotations for terms and types in comments are set with the standard layout,
+  any other antiquotation is an error there. The language-independent part is `Doc_Listing.thy` of
+  the engine, `../../Isabelle_Lex-Yacc`.
 * **Commands**: `adaspark` (a source file: compilation units), `adaspark_body`
   (a statement sequence), `adaspark_expr`, `adaspark_type`, `adaspark_ident`,
   `adaspark_file` (an external `.ads`/`.adb` file), the silent negative-test
@@ -79,6 +90,7 @@ end
 | `AdaSpark_AnaEval.thy` | scoped analysis: hyperlinking, navigation, antiquotation dispatch, standard antiquotations |
 | `AdaSpark_Tests.thy` | parser-level tests (round trip, idempotence, rejection) and the HOL-SPARK corpus |
 | `AdaSpark_Cmd_Tests.thy` | command-level tests: binding, navigation, levels, `adaspark_file`, export, backend |
+| `AdaSpark_Listing_Tests.thy` | tests of the document antiquotation `@{adaspark}`: inline and block, the options, numbering, errors |
 | `examples/` | SPARK 2014 examples (`stacks`, `search`, `counters`, `shapes`, `animals`, `hello`), read by `adaspark_file` in the tests and the manual |
 | `manual/` | the manual (`AdaSpark_Manual.thy`) as a sub-session that produces the PDF |
 

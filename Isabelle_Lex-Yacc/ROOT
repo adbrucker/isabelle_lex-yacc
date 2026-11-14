@@ -4,6 +4,7 @@ session "Isabelle_Lex-Yacc" (AFP) = HOL +
   options [timeout = 600]
   theories [document = false]
     Examples
+    Doc_Listing_Tests
   theories
     Manual 
   document_files

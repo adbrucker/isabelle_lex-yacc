@@ -48,7 +48,7 @@
  ******************************************************************************)
 
 theory C11
-  imports  "C11_Parser" "C11_AnaEval"
+  imports  "C11_Parser" "C11_AnaEval" "../../Isabelle_Lex-Yacc/Doc_Listing"
   keywords "c11" "c11_ident" "c11_expr" "c11_statement" "c11_predef" :: thy_decl
   and      "c11_file" :: thy_load
   and      "c11_reject" "c11_ident_reject" "c11_expr_reject"
@@ -654,7 +654,7 @@ val _ = Outer_Syntax.command @{command_keyword "reset_cenv"}
         ("Reset cenv to the snapshot set_cenv_default last nominated (or " ^
          "empty_cenv, if none yet)")
         (Scan.succeed (Toplevel.theory (fn thy =>
-          let val thy' = CEnv.reset_cenv thy
+          let val thy' = CEnv.reset_cenv thy |> Doc_Listing.new_epoch
             in report_cenv_size "reset_cenv" thy'; thy' end)))
 
 (* "setup_backend \<open>f\<close>" installs the semantic backend that "full_eval_and_store"
@@ -879,6 +879,57 @@ extern int errno;
 
 c11_predef [assert.h] \<open>
 #define assert(expr) expr
+\<close>
+
+subsection\<open>The Document Antiquotation \<open>@{c11 [options] "<text>"}\<close>\<close>
+
+text\<open>
+  The antiquotation sets a fragment of C11 in a document with the layout of a program listing
+  (see \<^verbatim>\<open>Isabelle_Lex-Yacc/Doc_Listing.thy\<close> for the options \<open>display\<close>, \<open>checking_level\<close>,
+  \<open>numbering\<close> and \<open>size\<close>, and for the layout). What belongs to C11 is here: the lexical
+  description (the C keywords (including those of C11), the comments (\<open>/* */\<close> and \<open>//\<close>) and the strings and characters; the preprocessor lines are set as they stand) and the reading of the text: with \<open>checking_level\<close> 1 as a translation unit, a statement, an expression or a name, whatever the text is (the one grammar of C11 decides);
+  with 2 the analysis of \<^verbatim>\<open>C11_AnaEval.thy\<close> runs on the environment of the theory
+  (\<open>cenv\<close>) and its result is dropped (the actions of the antiquotations of the text are not run).
+  \<open>reset_cenv\<close> starts the numbering of the lines afresh.
+\<close>
+ML\<open>
+structure C11_Listing =
+struct
+
+val keywords =
+  [
+    "_Alignas", "_Alignof", "_Atomic", "_Bool", "_Complex", "_Generic", "_Imaginary",
+    "_Noreturn", "_Static_assert", "_Thread_local", "__func__", "auto", "break", "case",
+    "char", "const", "continue", "default", "do", "double", "else", "enum", "extern", "float",
+    "for", "goto", "if", "inline", "int", "long", "register", "restrict", "return", "short",
+    "signed", "sizeof", "static", "struct", "switch", "typedef", "union", "unsigned", "void",
+    "volatile", "while"
+  ]
+
+val lang : Doc_Listing.lang =
+  {keyword = Doc_Listing.keywords_of keywords,
+   word_start = Doc_Listing.is_word_start, word_char = Doc_Listing.is_word_char,
+   line_comments = ["//"], line_start_comments = [],
+   block_comments = [("/*", "*/")], nested = false,
+   quotes = [{quote = "\"", escape = "\\", multiline = false},
+            {quote = "'", escape = "\\", multiline = false}]}
+
+fun check {context} ctxt source =
+  let
+    val root =
+      (case C11_Parse.parse_with false (fn st => Lex_yacc_state.print_error (#base st)) ctxt source of
+         SOME root => root
+       | NONE => error "c11: no result")
+    val _ =
+      if context then ignore (AnaEval.analyse_and_eval root (Proof_Context.theory_of ctxt))
+      else ()
+  in C_Ast.pp_root root end
+
+end
+\<close>
+
+setup\<open>
+  Doc_Listing.setup {name = "c11", lang = C11_Listing.lang, check = C11_Listing.check}
 \<close>
 
 set_cenv_default

@@ -48,7 +48,7 @@
  ******************************************************************************)
 
 theory Scala3
-  imports "Scala3_Parser" "Scala3_AnaEval"
+  imports "Scala3_Parser" "Scala3_AnaEval" "../../Isabelle_Lex-Yacc/Doc_Listing"
   keywords "scala3" "scala3_ident" "scala3_expr" "scala3_type" :: thy_decl
   and      "scala3_file" :: thy_load
   and      "scala3_reject" "scala3_ident_reject" "scala3_expr_reject"
@@ -237,7 +237,7 @@ val _ = Outer_Syntax.command @{command_keyword "reset_senv"}
         ("Reset senv to the snapshot set_senv_default last nominated (or " ^
          "empty_senv, if none yet)")
         (Scan.succeed (Toplevel.theory (fn thy =>
-          let val thy' = reset_senv thy
+          let val thy' = reset_senv thy |> Doc_Listing.new_epoch
             in report_senv_size "reset_senv" thy'; thy' end)))
 
 (* "setup_backend \<open>f\<close>" installs the semantic backend that "full_eval_and_store"
@@ -345,6 +345,68 @@ val _ = Outer_Syntax.command @{command_keyword "scala3_expr_reject"}
              (run_reject Scala3_Parse.Entry_Expr "Scala 3 expression" source)))
 
 end (* local open *)
+\<close>
+
+subsection\<open>The Document Antiquotation \<open>@{scala3 [options] "<text>"}\<close>\<close>
+
+text\<open>
+  The antiquotation sets a fragment of Scala 3 in a document with the layout of a program listing
+  (see \<^verbatim>\<open>Isabelle_Lex-Yacc/Doc_Listing.thy\<close> for the options \<open>display\<close>, \<open>checking_level\<close>,
+  \<open>numbering\<close> and \<open>size\<close>, and for the layout). What belongs to Scala 3 is here: the lexical
+  description (the keywords of Scala 3, the comments (\<open>//\<close>, and \<open>/* */\<close> which nest) and the strings and characters) and the reading of the text: with \<open>checking_level\<close> 1 as a compilation unit, or else as an expression, or else as a type;
+  with 2 the analysis of \<^verbatim>\<open>Scala3_AnaEval.thy\<close> runs on the environment of the theory
+  (\<open>senv\<close>) and its result is dropped (the actions of the antiquotations of the text are not run).
+  \<open>reset_senv\<close> starts the numbering of the lines afresh.
+\<close>
+ML\<open>
+structure Scala3_Listing =
+struct
+
+val keywords =
+  [
+    "abstract", "case", "catch", "class", "def", "do", "else", "enum", "export", "extends",
+    "false", "final", "finally", "for", "given", "if", "implicit", "import", "lazy", "match",
+    "new", "null", "object", "override", "package", "private", "protected", "return", "sealed",
+    "super", "then", "this", "throw", "trait", "true", "try", "type", "val", "var", "while",
+    "with", "yield"
+  ]
+
+val lang : Doc_Listing.lang =
+  {keyword = Doc_Listing.keywords_of keywords,
+   word_start = Doc_Listing.is_word_start, word_char = Doc_Listing.is_word_char,
+   line_comments = ["//"], line_start_comments = [],
+   block_comments = [("/*", "*/")], nested = true,
+   quotes = [{quote = "\"", escape = "\\", multiline = false},
+            {quote = "'", escape = "\\", multiline = false}]}
+
+(* The entries are tried silently, the one that works is run again for its markup; if none works,
+   the error is that of the first. *)
+fun check {context} ctxt source =
+  let
+    val entries = [Scala3_Parse.Entry_Unit,
+                   Scala3_Parse.Entry_Expr,
+                   Scala3_Parse.Entry_Type]
+    val quiet = Context_Position.set_visible false ctxt
+    fun works entry =
+      (case Scala3_Parse.parse_quiet entry quiet source of
+         SOME _ => SOME entry
+       | NONE => NONE)
+      handle Scala3_Parse.Rejected _ => NONE
+    val entry = the_default (hd entries) (get_first works entries)
+    val root =
+      (case Scala3_Parse.parse_loud entry ctxt source of
+         SOME root => root
+       | NONE => error "scala3: no result")
+    val _ =
+      if context then ignore (AnaEval.analyse_and_eval root (Proof_Context.theory_of ctxt))
+      else ()
+  in Scala3_Pp.pp_root root end
+
+end
+\<close>
+
+setup\<open>
+  Doc_Listing.setup {name = "scala3", lang = Scala3_Listing.lang, check = Scala3_Listing.check}
 \<close>
 
 text\<open>The environment as it stands now - the standard antiquotation handlers of

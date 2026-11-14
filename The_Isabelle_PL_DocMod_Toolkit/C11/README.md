@@ -22,6 +22,17 @@ on top of the generic `ml_lex_yacc` command of this repository.
   or `//@ ...`, with a navigation language (`u`, `U`, `r`, `d`), evaluation
   levels and standard antiquotations (`probe_cenv`, `probe_ast`, `highlight`,
   `term`, `ML`, `text`, `definition`, `lemma`).
+* **Listings in documents**: the document antiquotation `@{c11 [options] "<text>"}` sets a
+  fragment of C11 in a document with the layout of a program listing (inspired by the LaTeX
+  package `listings`, which is not used, so as not to enlarge the LaTeX footprint). The options
+  are `display` (inline, as the pretty printer prints the tree, or a block as written),
+  `checking_level` (0: not read, 1: syntax checked, the default, 2: syntax and context checked, on
+  the environment of the theory), `numbering` (numbers the lines of a block; the count goes on
+  from fragment to fragment and starts from 1 again after the reset of the environment) and `size`
+  (`tiny`, `normal`, `large`). Keywords come in the keyword style of Isabelle (and its colour with
+  `xcolor`); the antiquotations for terms and types in comments are set with the standard layout,
+  any other antiquotation is an error there. The language-independent part is `Doc_Listing.thy` of
+  the engine, `../../Isabelle_Lex-Yacc`.
 * **Commands**: `c11` (a translation unit), `c11_ident`, `c11_expr`,
   `c11_statement`, `c11_predef` (declare a header's effect), `c11_file` (an
   external `.c`/`.h` file), the silent negative-test variants `*_reject`,
@@ -38,6 +49,7 @@ on top of the generic `ml_lex_yacc` command of this repository.
 | `C11_Env.thy` | environment (`CEnv`), AST store, antiquotation registry |
 | `C11_AnaEval.thy` | scoped analysis: hyperlinking, navigation, antiquotation dispatch |
 | `C11_Tests.thy` | tests |
+| `C11_Listing_Tests.thy` | tests of the document antiquotation `@{c11}`: inline and block, the options, numbering, errors |
 | `AntiqProbe.thy`, `SelectionSort.thy`, `BinarySearch.thy`, `MergeSort.thy` | worked examples: C programs with HOL specifications and proofs in antiquotations |
 | `C11_Manual.thy`, `document/` | the manual |
 | `examples/` | C sources read by `c11_file` (see `examples/README.md`) |

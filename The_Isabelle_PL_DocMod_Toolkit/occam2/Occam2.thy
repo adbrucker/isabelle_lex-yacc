@@ -48,7 +48,7 @@
  ******************************************************************************)
 
 theory Occam2
-  imports "Occam2_Parser" "Occam2_AnaEval"
+  imports "Occam2_Parser" "Occam2_AnaEval" "../../Isabelle_Lex-Yacc/Doc_Listing"
   keywords "occam2" "occam2_ident" "occam2_expr" :: thy_decl
   and      "occam2_file" :: thy_load
   and      "occam2_reject" "occam2_ident_reject" "occam2_expr_reject" :: diag
@@ -252,7 +252,7 @@ val _ = Outer_Syntax.command @{command_keyword "reset_oenv"}
         ("Reset oenv to the snapshot set_oenv_default last nominated (or " ^
          "empty_oenv, if none yet)")
         (Scan.succeed (Toplevel.theory (fn thy =>
-          let val thy' = reset_oenv thy
+          let val thy' = reset_oenv thy |> Doc_Listing.new_epoch
             in report_oenv_size "reset_oenv" thy'; thy' end)))
 
 (* "setup_backend \<open>f\<close>" installs the semantic backend that "full_eval_and_store"
@@ -353,6 +353,68 @@ val _ = Outer_Syntax.command @{command_keyword "occam2_expr_reject"}
              (run_reject Occam2_Parse.Entry_Expr "occam 2 expression" source)))
 
 end (* local open *)
+\<close>
+
+subsection\<open>The Document Antiquotation \<open>@{occam2 [options] "<text>"}\<close>\<close>
+
+text\<open>
+  The antiquotation sets a fragment of occam 2 in a document with the layout of a program listing
+  (see \<^verbatim>\<open>Isabelle_Lex-Yacc/Doc_Listing.thy\<close> for the options \<open>display\<close>, \<open>checking_level\<close>,
+  \<open>numbering\<close> and \<open>size\<close>, and for the layout). What belongs to occam 2 is here: the lexical
+  description (the reserved words of occam 2 (upper case), the comments (\<open>--\<close> to the end of the line) and the strings and characters (with the escape character \<open>*\<close>)) and the reading of the text: with \<open>checking_level\<close> 1 as a program unit, or else as an expression;
+  with 2 the analysis of \<^verbatim>\<open>Occam2_AnaEval.thy\<close> runs on the environment of the theory
+  (\<open>oenv\<close>) and its result is dropped (the actions of the antiquotations of the text are not run).
+  \<open>reset_oenv\<close> starts the numbering of the lines afresh.
+\<close>
+ML\<open>
+structure Occam2_Listing =
+struct
+
+val keywords =
+  [
+    "AFTER", "ALT", "AND", "ANY", "AT", "BITAND", "BITNOT", "BITOR", "BOOL", "BYTE", "CASE",
+    "CHAN", "ELSE", "FALSE", "FOR", "FROM", "FUNCTION", "IF", "INT", "INT16", "INT32", "INT64",
+    "IS", "MINUS", "MOSTNEG", "MOSTPOS", "NOT", "OF", "OR", "PAR", "PLACE", "PLACED", "PLUS",
+    "PORT", "PRI", "PROC", "PROCESSOR", "PROTOCOL", "REAL32", "REAL64", "REM", "RESULT",
+    "RETYPES", "ROUND", "SEQ", "SIZE", "SKIP", "STOP", "TIMER", "TIMES", "TRUE", "TRUNC",
+    "VAL", "VALOF", "WHILE"
+  ]
+
+val lang : Doc_Listing.lang =
+  {keyword = Doc_Listing.keywords_of keywords,
+   word_start = Doc_Listing.is_word_start, word_char = fn s => Doc_Listing.is_word_char s orelse s = ".",
+   line_comments = ["--"], line_start_comments = [],
+   block_comments = [], nested = false,
+   quotes = [{quote = "\"", escape = "*", multiline = false},
+            {quote = "'", escape = "*", multiline = false}]}
+
+(* The entries are tried silently, the one that works is run again for its markup; if none works,
+   the error is that of the first. *)
+fun check {context} ctxt source =
+  let
+    val entries = [Occam2_Parse.Entry_Unit,
+                   Occam2_Parse.Entry_Expr]
+    val quiet = Context_Position.set_visible false ctxt
+    fun works entry =
+      (case Occam2_Parse.parse_quiet entry quiet source of
+         SOME _ => SOME entry
+       | NONE => NONE)
+      handle Occam2_Parse.Rejected _ => NONE
+    val entry = the_default (hd entries) (get_first works entries)
+    val root =
+      (case Occam2_Parse.parse_loud entry ctxt source of
+         SOME root => root
+       | NONE => error "occam2: no result")
+    val _ =
+      if context then ignore (AnaEval.analyse_and_eval root (Proof_Context.theory_of ctxt))
+      else ()
+  in Occam2_Ast.pp_root root end
+
+end
+\<close>
+
+setup\<open>
+  Doc_Listing.setup {name = "occam2", lang = Occam2_Listing.lang, check = Occam2_Listing.check}
 \<close>
 
 text\<open>The environment as it stands now - the standard antiquotation handlers of

@@ -49,7 +49,7 @@
  ******************************************************************************)
 
 theory AdaSpark
-  imports "AdaSpark_Parser" "AdaSpark_AnaEval"
+  imports "AdaSpark_Parser" "AdaSpark_AnaEval" "../../Isabelle_Lex-Yacc/Doc_Listing"
   keywords "adaspark" "adaspark_body" "adaspark_ident"
            "adaspark_expr" "adaspark_type" :: thy_decl
   and      "adaspark_file" :: thy_load
@@ -266,7 +266,7 @@ val _ = Outer_Syntax.command @{command_keyword "reset_aenv"}
         ("Reset aenv to the snapshot set_aenv_default last nominated (or " ^
          "empty_aenv, if none yet)")
         (Scan.succeed (Toplevel.theory (fn thy =>
-          let val thy' = reset_aenv thy
+          let val thy' = reset_aenv thy |> Doc_Listing.new_epoch
             in report_aenv_size "reset_aenv" thy'; thy' end)))
 
 (* "setup_backend \<open>f\<close>" installs the semantic backend that "full_eval_and_store"
@@ -383,6 +383,69 @@ val _ = Outer_Syntax.command @{command_keyword "adaspark_expr_reject"}
               "AdaSpark expression" source)))
 
 end (* local open *)
+\<close>
+
+subsection\<open>The Document Antiquotation \<open>@{adaspark [options] "<text>"}\<close>\<close>
+
+text\<open>
+  The antiquotation sets a fragment of Ada/SPARK in a document with the layout of a program listing
+  (see \<^verbatim>\<open>Isabelle_Lex-Yacc/Doc_Listing.thy\<close> for the options \<open>display\<close>, \<open>checking_level\<close>,
+  \<open>numbering\<close> and \<open>size\<close>, and for the layout). What belongs to Ada/SPARK is here: the lexical
+  description (the reserved words of Ada (in any case), the comments (\<open>--\<close> to the end of the line) and the strings) and the reading of the text: with \<open>checking_level\<close> 1 as a compilation unit, or else as a body, or else as an expression, or else as a type;
+  with 2 the analysis of \<^verbatim>\<open>AdaSpark_AnaEval.thy\<close> runs on the environment of the theory
+  (\<open>aenv\<close>) and its result is dropped (the actions of the antiquotations of the text are not run).
+  \<open>reset_aenv\<close> starts the numbering of the lines afresh.
+\<close>
+ML\<open>
+structure AdaSpark_Listing =
+struct
+
+val keywords =
+  [
+    "abs", "abstract", "access", "aliased", "all", "and", "array", "begin", "body", "case",
+    "constant", "declare", "delta", "digits", "else", "elsif", "end", "exception", "exit",
+    "for", "function", "if", "in", "is", "limited", "loop", "mod", "new", "not", "null", "of",
+    "or", "others", "out", "overriding", "package", "pragma", "private", "procedure", "raise",
+    "range", "record", "rem", "return", "reverse", "some", "subtype", "tagged", "then", "type",
+    "use", "when", "while", "with", "xor"
+  ]
+
+val lang : Doc_Listing.lang =
+  {keyword = Doc_Listing.keywords_nocase keywords,
+   word_start = Doc_Listing.is_word_start, word_char = Doc_Listing.is_word_char,
+   line_comments = ["--"], line_start_comments = [],
+   block_comments = [], nested = false,
+   quotes = [{quote = "\"", escape = "", multiline = false}]}
+
+(* The entries are tried silently, the one that works is run again for its markup; if none works,
+   the error is that of the first. *)
+fun check {context} ctxt source =
+  let
+    val entries = [AdaSpark_Parse.Entry_Crate,
+                   AdaSpark_Parse.Entry_Body,
+                   AdaSpark_Parse.Entry_Expr,
+                   AdaSpark_Parse.Entry_Type]
+    val quiet = Context_Position.set_visible false ctxt
+    fun works entry =
+      (case AdaSpark_Parse.parse_quiet entry quiet source of
+         SOME _ => SOME entry
+       | NONE => NONE)
+      handle AdaSpark_Parse.Rejected _ => NONE
+    val entry = the_default (hd entries) (get_first works entries)
+    val root =
+      (case AdaSpark_Parse.parse_loud entry ctxt source of
+         SOME root => root
+       | NONE => error "adaspark: no result")
+    val _ =
+      if context then ignore (AnaEval.analyse_and_eval root (Proof_Context.theory_of ctxt))
+      else ()
+  in AdaSpark_Pp.pp_root root end
+
+end
+\<close>
+
+setup\<open>
+  Doc_Listing.setup {name = "adaspark", lang = AdaSpark_Listing.lang, check = AdaSpark_Listing.check}
 \<close>
 
 text\<open>The environment as it stands now - the standard antiquotation handlers of

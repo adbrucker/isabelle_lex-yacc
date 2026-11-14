@@ -49,7 +49,7 @@
  ******************************************************************************)
 
 theory MicroRust
-  imports "MicroRust_Parser" "MicroRust_AnaEval"
+  imports "MicroRust_Parser" "MicroRust_AnaEval" "../../Isabelle_Lex-Yacc/Doc_Listing"
   keywords "microrust" "microrust_body" "microrust_ident" 
            "microrust_expr" "microrust_type" :: thy_decl
   and      "microrust_file" :: thy_load
@@ -271,7 +271,7 @@ val _ = Outer_Syntax.command @{command_keyword "reset_renv"}
         ("Reset renv to the snapshot set_renv_default last nominated (or " ^
          "empty_renv, if none yet)")
         (Scan.succeed (Toplevel.theory (fn thy =>
-          let val thy' = reset_renv thy
+          let val thy' = reset_renv thy |> Doc_Listing.new_epoch
             in report_renv_size "reset_renv" thy'; thy' end)))
 
 (* "setup_backend \<open>f\<close>" installs the semantic backend that "full_eval_and_store"
@@ -388,6 +388,68 @@ val _ = Outer_Syntax.command @{command_keyword "microrust_expr_reject"}
               "MicroRust expression" source)))
 
 end (* local open *)
+\<close>
+
+subsection\<open>The Document Antiquotation \<open>@{microrust [options] "<text>"}\<close>\<close>
+
+text\<open>
+  The antiquotation sets a fragment of MicroRust in a document with the layout of a program listing
+  (see \<^verbatim>\<open>Isabelle_Lex-Yacc/Doc_Listing.thy\<close> for the options \<open>display\<close>, \<open>checking_level\<close>,
+  \<open>numbering\<close> and \<open>size\<close>, and for the layout). What belongs to MicroRust is here: the lexical
+  description (the keywords of MicroRust, the comments (\<open>//\<close>, and \<open>/* */\<close> which nest) and the strings and characters) and the reading of the text: with \<open>checking_level\<close> 1 as a crate, or else as a body, or else as an expression, or else as a type;
+  with 2 the analysis of \<^verbatim>\<open>MicroRust_AnaEval.thy\<close> runs on the environment of the theory
+  (\<open>renv\<close>) and its result is dropped (the actions of the antiquotations of the text are not run).
+  \<open>reset_renv\<close> starts the numbering of the lines afresh.
+\<close>
+ML\<open>
+structure MicroRust_Listing =
+struct
+
+val keywords =
+  [
+    "Self", "as", "break", "const", "continue", "crate", "dyn", "else", "enum", "extern",
+    "false", "fn", "for", "if", "impl", "in", "let", "loop", "match", "mod", "move", "mut",
+    "pub", "return", "self", "static", "struct", "super", "trait", "true", "type", "unsafe",
+    "use", "where", "while", "yield"
+  ]
+
+val lang : Doc_Listing.lang =
+  {keyword = Doc_Listing.keywords_of keywords,
+   word_start = Doc_Listing.is_word_start, word_char = Doc_Listing.is_word_char,
+   line_comments = ["//"], line_start_comments = [],
+   block_comments = [("/*", "*/")], nested = true,
+   quotes = [{quote = "\"", escape = "\\", multiline = false},
+            {quote = "'", escape = "\\", multiline = false}]}
+
+(* The entries are tried silently, the one that works is run again for its markup; if none works,
+   the error is that of the first. *)
+fun check {context} ctxt source =
+  let
+    val entries = [MicroRust_Parse.Entry_Crate,
+                   MicroRust_Parse.Entry_Body,
+                   MicroRust_Parse.Entry_Expr,
+                   MicroRust_Parse.Entry_Type]
+    val quiet = Context_Position.set_visible false ctxt
+    fun works entry =
+      (case MicroRust_Parse.parse_quiet entry quiet source of
+         SOME _ => SOME entry
+       | NONE => NONE)
+      handle MicroRust_Parse.Rejected _ => NONE
+    val entry = the_default (hd entries) (get_first works entries)
+    val root =
+      (case MicroRust_Parse.parse_loud entry ctxt source of
+         SOME root => root
+       | NONE => error "microrust: no result")
+    val _ =
+      if context then ignore (AnaEval.analyse_and_eval root (Proof_Context.theory_of ctxt))
+      else ()
+  in MicroRust_Pp.pp_root root end
+
+end
+\<close>
+
+setup\<open>
+  Doc_Listing.setup {name = "microrust", lang = MicroRust_Listing.lang, check = MicroRust_Listing.check}
 \<close>
 
 text\<open>The environment as it stands now - the standard antiquotation handlers of

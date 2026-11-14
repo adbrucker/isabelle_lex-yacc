@@ -71,6 +71,17 @@ The concepts are those of the C11 project, carried over one for one:
   `/*@ ... */`; the first `@` is the comment), with the same navigation (`u`, `U`, `r`, `d`), the
   evaluation levels and the eight standard antiquotations as in the other front-ends
   (`probe_armenv`, `probe_ast`, `highlight`, `term`, `ML`, `text`, `definition`, `lemma`).
+* **Listings in documents**: the document antiquotation `@{arm [options] "<text>"}` sets a
+  fragment of ARM in a document with the layout of a program listing (inspired by the LaTeX
+  package `listings`, which is not used, so as not to enlarge the LaTeX footprint). The options
+  are `display` (inline, as the pretty printer prints the tree, or a block as written),
+  `checking_level` (0: not read, 1: syntax checked, the default, 2: syntax and context checked, on
+  the environment of the theory), `numbering` (numbers the lines of a block; the count goes on
+  from fragment to fragment and starts from 1 again after the reset of the environment) and `size`
+  (`tiny`, `normal`, `large`). Keywords come in the keyword style of Isabelle (and its colour with
+  `xcolor`); the antiquotations for terms and types in comments are set with the standard layout,
+  any other antiquotation is an error there. The language-independent part is `Doc_Listing.thy` of
+  the engine, `../../Isabelle_Lex-Yacc`.
 * **Commands**: `arm` (a file), `arm_stmt` (lines), `arm_expr`, `arm_ident`, `arm_file` (an
   external `.s` file), the silent negative-test variants `*_reject`, `arm_export`,
   `set_armenv_default` / `reset_armenv`, and `setup_backend` (the semantic-backend hook: an ML
@@ -108,6 +119,7 @@ end
 | `ARM_Flow.thy` | the register define-use analysis: operand roles of the opcodes, the control-flow graph, reaching definitions, the markup and the diagnostics |
 | `ARM_Tests.thy` | parser-level tests (round trip, decoding, expressions, macros, comments) and the corpus test |
 | `ARM_Cmd_Tests.thy` | command-level tests: binding, navigation, levels, `arm_file`, export, backend |
+| `ARM_Listing_Tests.thy` | tests of the document antiquotation `@{arm}`: inline and block, the options, numbering, errors |
 | `ARM_Flow_Tests.thy` | tests of the define-use analysis (programs of a few lines with the expected reaching definitions), and its corpus check |
 | `examples/` | Cortex-M7 programs (startup code, `memcpy`, macros, floating point, a context switch), read by `arm_file` in the tests |
 | `manual/` | the manual (`ARM_Manual.thy`, a sub-session with live examples) |

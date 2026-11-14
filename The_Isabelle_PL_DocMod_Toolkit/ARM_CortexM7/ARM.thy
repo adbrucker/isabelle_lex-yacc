@@ -50,7 +50,7 @@
 
 
 theory ARM
-  imports "ARM_Parser" "ARM_AnaEval" "ARM_Flow"
+  imports "ARM_Parser" "ARM_AnaEval" "ARM_Flow" "../../Isabelle_Lex-Yacc/Doc_Listing"
   keywords "arm" "arm_stmt" "arm_ident" "arm_expr" :: thy_decl
   and      "arm_file" :: thy_load
   and      "arm_reject" "arm_stmt_reject" "arm_ident_reject" "arm_expr_reject" :: diag
@@ -245,7 +245,7 @@ val _ = Outer_Syntax.command @{command_keyword "reset_armenv"}
         ("Reset armenv to the snapshot set_armenv_default last nominated (or " ^
          "empty_armenv, if none yet)")
         (Scan.succeed (Toplevel.theory (fn thy =>
-          let val thy' = reset_armenv thy
+          let val thy' = reset_armenv thy |> Doc_Listing.new_epoch
             in report_armenv_size "reset_armenv" thy'; thy' end)))
 
 (* "setup_backend \<open>f\<close>" installs the semantic backend that "full_eval_and_store"
@@ -355,6 +355,60 @@ val _ = Outer_Syntax.command @{command_keyword "arm_expr_reject"}
               "expression" source)))
 
 end (* local open *)
+\<close>
+
+subsection\<open>The Document Antiquotation \<open>@{arm [options] "<text>"}\<close>\<close>
+
+text\<open>
+  The antiquotation sets a fragment of assembly in a document with the layout of a program listing
+  (see \<^verbatim>\<open>Isabelle_Lex-Yacc/Doc_Listing.thy\<close> for the options and the layout). What belongs to the
+  assembler is here: the keywords (the mnemonics, which are decoded as the parser decodes them,
+  and the directives, the words that start with a dot, except the local labels \<open>.L\<close>\<^emph>\<open>n\<close>), the
+  comments (\<open>@\<close> and \<open>//\<close> to the end of the line, \<open>/* */\<close>, \<open>#\<close> at the start of a line) and
+  the strings, and the reading of the text: with \<open>checking_level\<close> 1 as a file, failing that as an
+  expression, failing that as an operand; with 2 the analysis of \<^verbatim>\<open>ARM_AnaEval.thy\<close> runs on the
+  environment of the theory, as for \<open>arm_stmt\<close>, and its result is dropped (the actions of the
+  antiquotations of the text are not run).
+\<close>
+ML\<open>
+structure ARM_Listing =
+struct
+
+val lang : Doc_Listing.lang =
+  {keyword = fn w => is_some (ARM_Isa.decode w) orelse
+                     (String.isPrefix "." w andalso not (String.isPrefix ".L" w)),
+   word_start = fn s => Doc_Listing.is_word_start s orelse s = ".",
+   word_char = fn s => Doc_Listing.is_word_char s orelse s = "." orelse s = "$",
+   line_comments = ["@", "//"], line_start_comments = ["#"],
+   block_comments = [("/*", "*/")], nested = false,
+   quotes = [{quote = "\"", escape = "\\", multiline = false}]}
+
+(* The entries are tried silently, the one that works is run again for its markup; if none works,
+   the error is that of the first. *)
+fun check {context} ctxt source =
+  let
+    val entries = [ARM_Parse.Entry_File, ARM_Parse.Entry_Expr, ARM_Parse.Entry_Operand]
+    val quiet = Context_Position.set_visible false ctxt
+    fun works entry =
+      (case ARM_Parse.parse_quiet entry quiet source of
+         SOME _ => SOME entry
+       | NONE => NONE)
+      handle ARM_Parse.Rejected _ => NONE
+    val entry = the_default (hd entries) (get_first works entries)
+    val root =
+      (case ARM_Parse.parse_loud entry ctxt source of
+         SOME root => root
+       | NONE => error "arm: no result")
+    val _ =
+      if context then ignore (AnaEval.analyse_and_eval root (Proof_Context.theory_of ctxt))
+      else ()
+  in ARM_Pp.pp_root root end
+
+end
+\<close>
+
+setup\<open>
+  Doc_Listing.setup {name = "arm", lang = ARM_Listing.lang, check = ARM_Listing.check}
 \<close>
 
 text\<open>The environment as it stands now - the standard antiquotation handlers of

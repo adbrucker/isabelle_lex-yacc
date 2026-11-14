@@ -13,3 +13,4 @@ session "MicroRust" (AFP) = HOL +
     MicroRust (global)
     MicroRust_Tests
     MicroRust_Cmd_Tests
+    MicroRust_Listing_Tests

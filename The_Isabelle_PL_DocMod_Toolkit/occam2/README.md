@@ -26,6 +26,17 @@ The concepts are those of the C11 project, carried over one for one:
   `--@ tag[navi](level) \<open>body\<close>`, with programmable handlers, an
   evaluation order given by the level, and eight standard ones (`probe_oenv`,
   `probe_ast`, `highlight`, `term`, `ML`, `text`, `definition`, `lemma`).
+* **Listings in documents**: the document antiquotation `@{occam2 [options] "<text>"}` sets a
+  fragment of occam 2 in a document with the layout of a program listing (inspired by the LaTeX
+  package `listings`, which is not used, so as not to enlarge the LaTeX footprint). The options
+  are `display` (inline, as the pretty printer prints the tree, or a block as written),
+  `checking_level` (0: not read, 1: syntax checked, the default, 2: syntax and context checked, on
+  the environment of the theory), `numbering` (numbers the lines of a block; the count goes on
+  from fragment to fragment and starts from 1 again after the reset of the environment) and `size`
+  (`tiny`, `normal`, `large`). Keywords come in the keyword style of Isabelle (and its colour with
+  `xcolor`); the antiquotations for terms and types in comments are set with the standard layout,
+  any other antiquotation is an error there. The language-independent part is `Doc_Listing.thy` of
+  the engine, `../../Isabelle_Lex-Yacc`.
 * **Navigation**: the optional `[navi]` string (`u`, `U`, `r`, `d`) re-targets
   an antiquotation from the node it is attached to to a parent, sibling or
   child, with the same rules as in C11.
@@ -65,6 +76,7 @@ run at the end of every `occam2` / `occam2_file`.
 | `Occam2_AnaEval.thy` | scoped analysis: hyperlinking, navigation, antiquotation dispatch, standard antiquotations |
 | `Occam2_Tests.thy` | parser-level tests (round trip, idempotence, rejection) |
 | `Occam2_Cmd_Tests.thy` | command-level tests: binding, navigation, levels, `occam2_file`, export |
+| `Occam2_Listing_Tests.thy` | tests of the document antiquotation `@{occam2}`: inline and block, the options, numbering, errors |
 | `Occam2_Example.thy` | worked example: Euclid's algorithm with contract annotations, and a one-place buffer in a `PAR` |
 | `examples/` | `mathlib.occ` and `pipeline.occ`, read by `occam2_file` in the tests |
 | `manual/` | the manual (`Occam2_Manual.thy`) as a sub-session that produces the PDF |

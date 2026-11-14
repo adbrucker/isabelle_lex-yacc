@@ -16,3 +16,4 @@ session "Golang1_27" (AFP) = HOL +
     Go (global)
     Go_Tests
     Go_Cmd_Tests
+    Go_Listing_Tests

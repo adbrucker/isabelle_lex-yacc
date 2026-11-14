@@ -623,6 +623,56 @@ text\<open>
 
 \<close>
 
+subsection\<open>Listings in Documents: The Antiquotation \<open>@{java}\<close>\<close>
+
+text\<open>
+  A fragment of Java is typeset in a document by the \<^emph>\<open>document\<close> antiquotation
+  \<open>@{java [options] "<text>"}\<close> (not to be confused with the antiquotations in the comments of
+  the program text above). The text stands in quotation marks or, better when it has quotation marks
+  of its own, in a cartouche. The layout is that of the program listings of LaTeX, without using the
+  package \<^verbatim>\<open>listings\<close>, so as not to enlarge the LaTeX footprint of the document: it is made of
+  the macros of \<^verbatim>\<open>isabelle.sty\<close>. The keywords are set in the keyword style of Isabelle (and in the
+  colour that Isabelle/jEdit gives to them, if the package \<^verbatim>\<open>xcolor\<close> is loaded and the document does
+  not set one), the comments in italics (with \<^verbatim>\<open>xcolor\<close>, in the colour of the comments of Isabelle),
+  the rest in the typewriter style of Isabelle. The options are:
+
+  \<^descr> \<open>display\<close> (the standard option; a boolean, false by default). Without it the fragment is a phrase
+    of the running text, and is set as the pretty printer of the front-end prints the tree it has been
+    read to, in one line. With it the fragment is a block, in which the lines stand as they have been
+    written.
+  \<^descr> \<open>checking_level\<close> (an integer, 1 by default). 0: the text is not read, it is set as it stands.
+    1: it is read as a compilation unit, or else as declarations, or else as statements, or else as an expression, or else as a type; a syntax error is an error of the
+    document, positioned in the antiquotation. 2: the analysis of the front-end runs as well, on the
+    environment (\<open>jenv\<close>) of that point of the theory, so that the names the theory has
+    declared resolve (and have their hyperlinks); nothing of it is kept, and the actions of the
+    antiquotations in the comments are not run.
+  \<^descr> \<open>numbering\<close> (a boolean, false by default) numbers the lines of a displayed fragment. The count
+    goes on from fragment to fragment and starts from 1 again after \<open>reset_jenv\<close> and in each
+    theory.
+  \<^descr> \<open>size\<close> (\<open>tiny\<close>, \<open>normal\<close> or \<open>large\<close>; \<open>normal\<close> by default).
+
+  The comments of a fragment can carry the antiquotations of the comments of the program text. Those
+  for terms and types, \<open>term\<close> and \<open>type\<close>, are set in the standard layout of terms and types of
+  Isabelle, as \<open>@{term ...}\<close> and \<open>@{typ ...}\<close> are; every other antiquotation is an error here, as
+  it has no meaning in a document (with \<open>checking_level\<close> 0 nothing of the kind is looked at).
+\<close>
+
+text\<open>
+  An expression is set inline, as in @{java \<open>(a + b) * c\<close>}; a program is set as a block, here with
+  numbers:
+
+  @{java [display, numbering] \<open>class A {
+    int inc(int n) { return n + 1; } // inc
+}\<close>}
+
+  and one that goes on from there, in small type, with the antiquotation of a term in a comment:
+
+  @{java [display, numbering, size=tiny] \<open>//@ term \<open>(8::nat) * 4\<close>
+class A {
+    int inc(int n) { return n + 1; } // inc
+}\<close>}
+\<close>
+
 section\<open>The Java Main Commands\<close>
 
 text\<open>

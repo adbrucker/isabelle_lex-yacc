@@ -18,3 +18,4 @@ session "Java25" (AFP) = HOL +
     Java (global)
     Java_Tests
     Java_Cmd_Tests
+    Java_Listing_Tests

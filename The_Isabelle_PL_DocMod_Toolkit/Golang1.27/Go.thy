@@ -49,7 +49,7 @@
  ******************************************************************************)
 
 theory Go
-  imports "Go_Parser" "Go_AnaEval"
+  imports "Go_Parser" "Go_AnaEval" "../../Isabelle_Lex-Yacc/Doc_Listing"
   keywords "go" "go_decl" "go_stmt" "go_ident" "go_expr" "go_type" :: thy_decl
   and      "go_file" :: thy_load
   and      "go_reject" "go_decl_reject" "go_stmt_reject" "go_ident_reject"
@@ -257,7 +257,7 @@ val _ = Outer_Syntax.command @{command_keyword "reset_genv"}
         ("Reset genv to the snapshot set_genv_default last nominated (or " ^
          "empty_genv, if none yet)")
         (Scan.succeed (Toplevel.theory (fn thy =>
-          let val thy' = reset_genv thy
+          let val thy' = reset_genv thy |> Doc_Listing.new_epoch
             in report_genv_size "reset_genv" thy'; thy' end)))
 
 (* "setup_backend \<open>f\<close>" installs the semantic backend that "full_eval_and_store"
@@ -379,6 +379,69 @@ val _ = Outer_Syntax.command @{command_keyword "go_expr_reject"}
               "Go expression" source)))
 
 end (* local open *)
+\<close>
+
+subsection\<open>The Document Antiquotation \<open>@{go [options] "<text>"}\<close>\<close>
+
+text\<open>
+  The antiquotation sets a fragment of Go in a document with the layout of a program listing
+  (see \<^verbatim>\<open>Isabelle_Lex-Yacc/Doc_Listing.thy\<close> for the options \<open>display\<close>, \<open>checking_level\<close>,
+  \<open>numbering\<close> and \<open>size\<close>, and for the layout). What belongs to Go is here: the lexical
+  description (the keywords of Go, the comments (\<open>//\<close> and \<open>/* */\<close>) and the strings, raw strings and runes) and the reading of the text: with \<open>checking_level\<close> 1 as a file, or else as declarations, or else as statements, or else as an expression, or else as a type;
+  with 2 the analysis of \<^verbatim>\<open>Go_AnaEval.thy\<close> runs on the environment of the theory
+  (\<open>genv\<close>) and its result is dropped (the actions of the antiquotations of the text are not run).
+  \<open>reset_genv\<close> starts the numbering of the lines afresh.
+\<close>
+ML\<open>
+structure Go_Listing =
+struct
+
+val keywords =
+  [
+    "break", "case", "chan", "const", "continue", "default", "defer", "else", "fallthrough",
+    "for", "func", "go", "goto", "if", "import", "interface", "map", "package", "range",
+    "return", "select", "struct", "switch", "type", "var"
+  ]
+
+val lang : Doc_Listing.lang =
+  {keyword = Doc_Listing.keywords_of keywords,
+   word_start = Doc_Listing.is_word_start, word_char = Doc_Listing.is_word_char,
+   line_comments = ["//"], line_start_comments = [],
+   block_comments = [("/*", "*/")], nested = false,
+   quotes = [{quote = "\"", escape = "\\", multiline = false},
+            {quote = "'", escape = "\\", multiline = false},
+            {quote = "`", escape = "", multiline = true}]}
+
+(* The entries are tried silently, the one that works is run again for its markup; if none works,
+   the error is that of the first. *)
+fun check {context} ctxt source =
+  let
+    val entries = [Go_Parse.Entry_File,
+                   Go_Parse.Entry_Decls,
+                   Go_Parse.Entry_Stmts,
+                   Go_Parse.Entry_Expr,
+                   Go_Parse.Entry_Type]
+    val quiet = Context_Position.set_visible false ctxt
+    fun works entry =
+      (case Go_Parse.parse_quiet entry quiet source of
+         SOME _ => SOME entry
+       | NONE => NONE)
+      handle Go_Parse.Rejected _ => NONE
+    val entry = the_default (hd entries) (get_first works entries)
+    val root =
+      (case Go_Parse.parse_loud entry ctxt source of
+         SOME root => root
+       | NONE => error "go: no result")
+    val _ =
+      if context then ignore (AnaEval.analyse_and_eval root (Proof_Context.theory_of ctxt))
+      else ()
+  in Go_Pp.pp_root root end
+
+end
+\<close>
+
+setup\<open>
+  Doc_Listing.setup {name = "go", lang = Go_Listing.lang, check = Go_Listing.check}
 \<close>
 
 text\<open>The environment as it stands now - the standard antiquotation handlers of

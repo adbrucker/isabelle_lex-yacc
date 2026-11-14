@@ -43,6 +43,17 @@ The concepts are those of the C11 project, carried over one for one:
   with the same navigation (`u`, `U`, `r`, `d`), evaluation levels and the eight standard
   antiquotations as in the other front-ends (`probe_genv`, `probe_ast`, `highlight`, `term`, `ML`,
   `text`, `definition`, `lemma`).
+* **Listings in documents**: the document antiquotation `@{go [options] "<text>"}` sets a fragment
+  of Go in a document with the layout of a program listing (inspired by the LaTeX package
+  `listings`, which is not used, so as not to enlarge the LaTeX footprint). The options are
+  `display` (inline, as the pretty printer prints the tree, or a block as written),
+  `checking_level` (0: not read, 1: syntax checked, the default, 2: syntax and context checked, on
+  the environment of the theory), `numbering` (numbers the lines of a block; the count goes on
+  from fragment to fragment and starts from 1 again after the reset of the environment) and `size`
+  (`tiny`, `normal`, `large`). Keywords come in the keyword style of Isabelle (and its colour with
+  `xcolor`); the antiquotations for terms and types in comments are set with the standard layout,
+  any other antiquotation is an error there. The language-independent part is `Doc_Listing.thy` of
+  the engine, `../../Isabelle_Lex-Yacc`.
 * **Commands**: `go` (a source file), `go_decl` (top-level declarations without a package clause),
   `go_stmt` (a statement list), `go_expr`, `go_type`, `go_ident`, `go_file` (an external `.go`
   file), the silent negative-test variants `*_reject`, `go_export`, `set_genv_default` /
@@ -80,6 +91,7 @@ end
 | `Go_AnaEval.thy` | scoped analysis: hyperlinking, navigation, antiquotation dispatch, standard antiquotations |
 | `Go_Tests.thy` | parser-level tests (round trip, idempotence, rejection) and the Go source tree corpus |
 | `Go_Cmd_Tests.thy` | command-level tests: binding, navigation, levels, `go_file`, export, backend |
+| `Go_Listing_Tests.thy` | tests of the document antiquotation `@{go}`: inline and block, the options, numbering, errors |
 | `examples/` | Go programs (`hello`, `stack`, `shapes`, `worker`, `flow`), read by `go_file` in the tests and the manual |
 | `manual/` | the manual (`Go_Manual.thy`) as a sub-session that produces the PDF |
 

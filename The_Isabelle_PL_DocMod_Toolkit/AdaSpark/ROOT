@@ -16,3 +16,4 @@ session "AdaSpark" (AFP) = HOL +
     AdaSpark (global)
     AdaSpark_Tests
     AdaSpark_Cmd_Tests
+    AdaSpark_Listing_Tests

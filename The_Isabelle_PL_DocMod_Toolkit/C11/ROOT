@@ -13,6 +13,7 @@ session "C11" (AFP) = HOL +
     "../../Isabelle_Lex-Yacc"
   theories [document = false]
     C11_Tests
+    C11_Listing_Tests
     AntiqProbe
     SelectionSort (* imports AntiqProbe, not just C11 - see its own header comment *)
     BinarySearch (* imports SelectionSort, not just C11 - see its own header comment *)
