@@ -39,6 +39,9 @@ enlarge the LaTeX footprint). The options are
   of a theory, starting from 1 again after the reset of the environment of the language
   (`reset_cenv`, `reset_oenv`, ...) and in each theory;
 * `size` (`tiny`, `normal` or `large`; `normal` by default).
+* `indent` and `margin`, the standard options of Isabelle (0 and 76 by default): with `display`,
+  `indent` shifts the block to the right by so many blanks, and a line longer than `margin` (with the
+  indent) is broken at a blank into a continuation without a number.
 
 In the comments of a fragment the antiquotations for terms and types (`term`, `type`) are set with
 the standard layout of terms and types of Isabelle; any other antiquotation is an error there. The

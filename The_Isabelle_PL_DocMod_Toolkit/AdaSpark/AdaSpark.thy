@@ -390,7 +390,8 @@ subsection\<open>The Document Antiquotation \<open>@{adaspark [options] "<text>"
 text\<open>
   The antiquotation sets a fragment of Ada/SPARK in a document with the layout of a program listing
   (see \<^verbatim>\<open>Isabelle_Lex-Yacc/Doc_Listing.thy\<close> for the options \<open>display\<close>, \<open>checking_level\<close>,
-  \<open>numbering\<close> and \<open>size\<close>, and for the layout). What belongs to Ada/SPARK is here: the lexical
+  \<open>numbering\<close>, \<open>size\<close>, \<open>indent\<close> and
+  \<open>margin\<close>, and for the layout). What belongs to Ada/SPARK is here: the lexical
   description (the reserved words of Ada (in any case), the comments (\<open>--\<close> to the end of the line) and the strings) and the reading of the text: with \<open>checking_level\<close> 1 as a compilation unit, or else as a body, or else as an expression, or else as a type;
   with 2 the analysis of \<^verbatim>\<open>AdaSpark_AnaEval.thy\<close> runs on the environment of the theory
   (\<open>aenv\<close>) and its result is dropped (the actions of the antiquotations of the text are not run).

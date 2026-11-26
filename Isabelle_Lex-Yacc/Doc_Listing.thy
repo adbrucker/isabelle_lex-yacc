@@ -53,7 +53,13 @@ text\<open>
   \<^enum> \<open>numbering\<close>, a boolean, by default false: the lines of a displayed fragment are numbered. The
     numbering goes on from one fragment to the next of a theory and starts from 1 again after each
     initialisation of the environment of the language (\<open>reset_Xenv\<close>), and in each theory;
-  \<^enum> \<open>size\<close>, one of \<open>tiny\<close>, \<open>normal\<close> and \<open>large\<close>, by default \<open>normal\<close>.
+  \<^enum> \<open>size\<close>, one of \<open>tiny\<close>, \<open>normal\<close> and \<open>large\<close>, by default \<open>normal\<close>;
+  \<^enum> \<open>indent\<close> and \<open>margin\<close>, the standard options of Isabelle (integers, by default 0 and the
+    system option \<open>thy_output_margin\<close>, 76): with \<open>display\<close>, \<open>indent\<close> shifts the block from the left
+    margin by that many blanks of the typewriter font (the numbers of the lines with it), and a line
+    that is longer than \<open>margin\<close> (the indent included) is broken at a blank; its continuation has the
+    indentation of the line and two blanks more, and no number. The width is counted in symbols, and
+    an antiquotation for a term in a comment counts as long as its text: this is an approximation.
 
   Without \<open>display\<close> the fragment is shown inline, as the pretty printer of the language prints the
   tree it has been read to (with \<open>checking_level\<close> 0 there is no tree: the text as it stands, in one
@@ -476,8 +482,66 @@ fun inline_segs (segs : seg list) =
     val segs'' = coalesce (map (fn Seg (Plain, s) => Seg (Plain, collapse_blanks s) | x => x) segs')
   in segs'' |> trim_front ltrim |> rev |> trim_front rtrim |> rev end
 
-(* "start" is the number of the first line if the lines are numbered. *)
-fun layout ctxt {display, size, start, antiq, name, lang, syms} : Latex.text * int =
+(* Breaking the lines of a displayed listing at the margin, as the option "breaklines" of the
+   package listings does. A line is cut into words and blanks (each piece keeps its class); the
+   words are put on the line as long as it has room for them; a word that does not fit goes on a
+   continuation line, which has the indentation of the line and two more blanks; a word that does
+   not fit on a line of its own is cut. The width is counted in symbols; an antiquotation for a
+   term counts as long as its text, which is only an approximation of its layout. *)
+datatype atom = Word of seg * int | Blank of seg * int
+
+fun atoms_of (line : seg list) =
+  let
+    fun runs [] = []
+      | runs (x :: xs) =
+          let
+            val b = Symbol.is_blank x
+            val (r, rest) = chop_prefix (fn y => Symbol.is_blank y = b) (x :: xs)
+          in (b, implode r, length r) :: runs rest end
+    fun atoms (Seg (c, s)) =
+          map (fn (b, str, w) => if b then Blank (Seg (c, str), w) else Word (Seg (c, str), w))
+            (runs (Symbol.explode s))
+      | atoms (inner as Inner {body, ...}) = [Word (inner, Int.max (1, length body - 2))]
+      | atoms Nl = []
+  in maps atoms line end
+
+fun break_line width (line : seg list) : seg list list =
+  let
+    val atoms = atoms_of line
+    val lead = (case atoms of Blank (_, w) :: _ => w | _ => 0)
+    val cont = Int.min (lead + 2, width div 2)
+    val cont_start = if cont > 0 then [Seg (Plain, Symbol.spaces cont)] else []
+    fun fill [] cur _ _ acc = rev (rev cur :: acc)
+      | fill (Blank b :: r) cur col pend acc = fill r cur col (pend @ [b]) acc
+      | fill (Word (sg, w) :: r) cur col pend acc =
+          let
+            val pw = Integer.sum (map #2 pend)
+            val fresh = col <= cont  (* no word on the line yet *)
+            fun place sg' w' = (sg' :: rev (map #1 pend) @ cur, col + pw + w')
+          in
+            if col + pw + w <= width then
+              let val (cur', col') = place sg w in fill r cur' col' [] acc end
+            else if not fresh then
+              fill (Word (sg, w) :: r) cont_start cont [] (rev cur :: acc)
+            else
+              (case sg of
+                 Seg (c, str) =>
+                   let
+                     val xs = Symbol.explode str
+                     val room = Int.max (1, width - col - pw)
+                     val (cur', _) = place (Seg (c, implode (take room xs))) room
+                   in
+                     fill (Word (Seg (c, implode (drop room xs)), length xs - room) :: r)
+                       cont_start cont [] (rev cur' :: acc)
+                   end
+               | _ => let val (cur', col') = place sg w in fill r cur' col' [] acc end)
+          end
+  in map coalesce (fill atoms [] 0 [] []) end
+
+(* "start" is the number of the first line if the lines are numbered; "indent" shifts the block
+   to the right (by blanks of the typewriter font), "margin" bounds its lines (with the indent). *)
+fun layout ctxt {display, size, start, antiq, name, lang, syms, indent, margin}
+    : Latex.text * int =
   let
     val segs = scan_listing name lang antiq syms
     val szc = size_command size
@@ -485,18 +549,29 @@ fun layout ctxt {display, size, start, antiq, name, lang, syms} : Latex.text * i
     if display then
       let
         val lines = segs |> coalesce |> split_lines |> trim_lines |> map coalesce
+        val width = Int.max (10, margin - indent)
+        (* the number of a line, NONE for its continuations *)
+        val numbered =
+          flat (map_index (fn (i, line) =>
+            (case break_line width line of
+               [] => [(SOME i, [])]
+             | l :: ls => (SOME i, l) :: map (pair NONE) ls)) lines)
         val hang = if is_some start then "3.4em" else "1.5em"
         fun one (i, line) =
           Latex.string ("\\hangindent=" ^ hang ^ "\\relax{}") @
           (case start of
              NONE => []
            | SOME n =>
-               Latex.string ("\\makebox[2.2em][r]{\\tiny\\upshape " ^ Int.toString (n + i) ^
-                 "}\\ \\ ")) @
+               Latex.string ("\\makebox[2.2em][r]{\\tiny\\upshape " ^
+                 (case i of SOME k => Int.toString (n + k) | NONE => "") ^ "}\\ \\ ")) @
           maps (seg_text ctxt) line
+        val shift =
+          if indent > 0
+          then "\\leftskip=\\dimexpr " ^ Int.toString indent ^ "\\fontdimen2\\font\\relax{}"
+          else ""
         val body =
-          Latex.string szc @
-          flat (separate (Latex.string "\\isanewline\n") (map_index one lines))
+          Latex.string (szc ^ shift) @
+          flat (separate (Latex.string "\\isanewline\n") (map one numbered))
       in (Latex.string keyword_macro @ Latex.environment "isabellett" body, length lines) end
     else
       let
@@ -593,9 +668,11 @@ fun antiquotation name (lang : lang) (check : checker) ctxt source =
     val syms =
       if display orelse is_none pretty then Input.source_explode source
       else Symbol_Pos.explode (the pretty, Position.none)
+    val indent = Config.get ctxt Document_Antiquotation.thy_output_indent
+    val margin = Config.get ctxt Document_Antiquotation.thy_output_margin
     fun lay start =
       layout ctxt {display = display, size = size, start = start, antiq = level >= 1,
-                   name = name, lang = lang, syms = syms}
+                   name = name, lang = lang, syms = syms, indent = indent, margin = margin}
   in
     if numbering then
       let

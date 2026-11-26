@@ -465,6 +465,13 @@ text\<open>
     goes on from fragment to fragment and starts from 1 again after \<open>reset_oenv\<close> and in each
     theory.
   \<^descr> \<open>size\<close> (\<open>tiny\<close>, \<open>normal\<close> or \<open>large\<close>; \<open>normal\<close> by default).
+  \<^descr> \<open>indent\<close> and \<open>margin\<close> (the standard options of Isabelle; integers, 0 and 76 by default).
+    With \<open>display\<close>, \<open>indent\<close> shifts the block from the left margin by so many blanks of the
+    typewriter font, the numbers of the lines with it; a line longer than \<open>margin\<close> (the indent
+    included) is broken at a blank, and its continuation has the indentation of the line and two
+    blanks more, and no number. A word that does not fit on a line of its own is cut. The width is
+    counted in symbols, and an antiquotation for a term in a comment counts as long as its text: it
+    is an approximation.
 
   The comments of a fragment can carry the antiquotations of the comments of the program text. Those
   for terms and types, \<open>term\<close> and \<open>type\<close>, are set in the standard layout of terms and types of
@@ -518,6 +525,14 @@ SEQ -- start
 
   @{occam2 [display, numbering, size=tiny] \<open>--@ term \<open>(8::nat) * 4\<close>
 INT x:
+SEQ -- start
+  x := 1
+  x := x + 1\<close>}
+
+  The options \<open>indent\<close> and \<open>margin\<close> shift a block and break its long lines; with
+  \<^verbatim>\<open>[display, indent=8, margin=24]\<close> the program above becomes
+
+  @{occam2 [display, indent=8, margin=24] \<open>INT x:
 SEQ -- start
   x := 1
   x := x + 1\<close>}

@@ -32,6 +32,14 @@ local
   val source = output \<^theory>
   fun fails txt = (source txt; false) handle ERROR _ => true
   fun has sub s = String.isSubstring sub s
+  fun count sub s =
+    let
+      fun loop ss n =
+        (case Substring.position sub ss of
+           (_, rest) =>
+             if Substring.isEmpty rest then n
+             else loop (Substring.triml (size sub) rest) (n + 1))
+    in loop (Substring.full s) 0 end
   fun assert msg b = if b then () else error ("arm listing test: " ^ msg)
 
   (* the numbers of the lines of a listing *)
@@ -47,7 +55,7 @@ local
                  val after = Substring.triml (size key) rest
                  val digits = Substring.string (Substring.takel Char.isDigit after)
                in loop (Substring.string (Substring.dropl Char.isDigit after))
-                    (the (Int.fromString digits) :: acc) end)
+                    (case Int.fromString digits of SOME k => k :: acc | NONE => acc) end)
     in loop s [] end
 
   fun ant opts txt = "@{arm" ^ opts ^ " " ^ Symbol.open_ ^ txt ^ Symbol.close ^ "}"
@@ -94,6 +102,15 @@ in
             (fails (ant " [display]" "@@ ML \<open>1\<close>\nsum:\n    movs r1, #0 @ zero\n    bx lr"))
   val _ = assert "level 0 sees no antiquotations"
             (not (fails (ant " [display, checking_level=0]" "@@ ML \<open>1\<close>\nsum:\n    movs r1, #0 @ zero\n    bx lr")))
+
+  (* indent and margin, the standard options: a shift of the block, and lines broken at the
+     margin (into continuations without numbers) *)
+  val _ = assert "indent" (has "\\leftskip=\\dimexpr 6" (source (ant " [display, indent=6]" prog)))
+  val _ = assert "no indent inline" (not (has "leftskip" (source (ant " [indent=6]" prog))))
+  val narrow = source (ant " [display, numbering, margin=10]" prog)
+  val _ = assert "margin"
+            (count "\\isanewline" narrow > count "\\isanewline" (source (ant " [display]" prog))
+             andalso length (numbers narrow) = nlines)
 
   (* bad options *)
   val _ = assert "level 3" (fails "@{arm [checking_level=3] \<open>adds r1, r1, r0\<close>}")

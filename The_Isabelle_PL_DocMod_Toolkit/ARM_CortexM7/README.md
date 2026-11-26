@@ -77,11 +77,12 @@ The concepts are those of the C11 project, carried over one for one:
   are `display` (inline, as the pretty printer prints the tree, or a block as written),
   `checking_level` (0: not read, 1: syntax checked, the default, 2: syntax and context checked, on
   the environment of the theory), `numbering` (numbers the lines of a block; the count goes on
-  from fragment to fragment and starts from 1 again after the reset of the environment) and `size`
-  (`tiny`, `normal`, `large`). Keywords come in the keyword style of Isabelle (and its colour with
-  `xcolor`); the antiquotations for terms and types in comments are set with the standard layout,
-  any other antiquotation is an error there. The language-independent part is `Doc_Listing.thy` of
-  the engine, `../../Isabelle_Lex-Yacc`.
+  from fragment to fragment and starts from 1 again after the reset of the environment) `size`
+  (`tiny`, `normal`, `large`), and the standard `indent` (shifts a block to the right) and
+  `margin` (breaks the lines of a block that are longer). Keywords come in the keyword style of
+  Isabelle (and its colour with `xcolor`); the antiquotations for terms and types in comments are
+  set with the standard layout, any other antiquotation is an error there. The
+  language-independent part is `Doc_Listing.thy` of the engine, `../../Isabelle_Lex-Yacc`.
 * **Commands**: `arm` (a file), `arm_stmt` (lines), `arm_expr`, `arm_ident`, `arm_file` (an
   external `.s` file), the silent negative-test variants `*_reject`, `arm_export`,
   `set_armenv_default` / `reset_armenv`, and `setup_backend` (the semantic-backend hook: an ML

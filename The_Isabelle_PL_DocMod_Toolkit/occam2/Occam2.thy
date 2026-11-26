@@ -360,7 +360,8 @@ subsection\<open>The Document Antiquotation \<open>@{occam2 [options] "<text>"}\
 text\<open>
   The antiquotation sets a fragment of occam 2 in a document with the layout of a program listing
   (see \<^verbatim>\<open>Isabelle_Lex-Yacc/Doc_Listing.thy\<close> for the options \<open>display\<close>, \<open>checking_level\<close>,
-  \<open>numbering\<close> and \<open>size\<close>, and for the layout). What belongs to occam 2 is here: the lexical
+  \<open>numbering\<close>, \<open>size\<close>, \<open>indent\<close> and
+  \<open>margin\<close>, and for the layout). What belongs to occam 2 is here: the lexical
   description (the reserved words of occam 2 (upper case), the comments (\<open>--\<close> to the end of the line) and the strings and characters (with the escape character \<open>*\<close>)) and the reading of the text: with \<open>checking_level\<close> 1 as a program unit, or else as an expression;
   with 2 the analysis of \<^verbatim>\<open>Occam2_AnaEval.thy\<close> runs on the environment of the theory
   (\<open>oenv\<close>) and its result is dropped (the actions of the antiquotations of the text are not run).

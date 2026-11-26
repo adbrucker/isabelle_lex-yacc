@@ -394,7 +394,8 @@ subsection\<open>The Document Antiquotation \<open>@{java [options] "<text>"}\<c
 text\<open>
   The antiquotation sets a fragment of Java in a document with the layout of a program listing
   (see \<^verbatim>\<open>Isabelle_Lex-Yacc/Doc_Listing.thy\<close> for the options \<open>display\<close>, \<open>checking_level\<close>,
-  \<open>numbering\<close> and \<open>size\<close>, and for the layout). What belongs to Java is here: the lexical
+  \<open>numbering\<close>, \<open>size\<close>, \<open>indent\<close> and
+  \<open>margin\<close>, and for the layout). What belongs to Java is here: the lexical
   description (the keywords of Java, the comments (\<open>//\<close> and \<open>/* */\<close>) and the strings and characters) and the reading of the text: with \<open>checking_level\<close> 1 as a compilation unit, or else as declarations, or else as statements, or else as an expression, or else as a type;
   with 2 the analysis of \<^verbatim>\<open>Java_AnaEval.thy\<close> runs on the environment of the theory
   (\<open>jenv\<close>) and its result is dropped (the actions of the antiquotations of the text are not run).

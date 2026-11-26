@@ -122,7 +122,8 @@ local
     let
       val (t, n) =
         layout ctxt {display = display, size = size, start = start, antiq = true, name = "T",
-                     lang = c_like, syms = Symbol_Pos.explode (txt, Position.none)}
+                     lang = c_like, syms = Symbol_Pos.explode (txt, Position.none),
+                     indent = 0, margin = 76}
     in (latex_source t, n) end
   fun has sub s = String.isSubstring sub s
 in
@@ -145,6 +146,51 @@ val (termed, _) = lay true "normal" NONE "// @ term \<open>(8::nat) * 4\<close>"
 val _ = assert "a term with the layout of terms" (has "\\isa{" termed andalso has "isacharasterisk" termed)
 val _ = assert "symbols are encoded"
   (has "isasymalpha" (#1 (lay false "normal" NONE "\<alpha>")))
+end
+
+(* indent and margin *)
+local
+  val ctxt = Proof_Context.init_global \<^theory>
+  fun lay start indent margin txt =
+    let
+      val (t, n) =
+        layout ctxt {display = true, size = "normal", start = start, antiq = true, name = "T",
+                     lang = c_like, syms = Symbol_Pos.explode (txt, Position.none),
+                     indent = indent, margin = margin}
+    in (latex_source t, n) end
+  fun has sub s = String.isSubstring sub s
+  (* the occurrences of "sub" in "s" *)
+  fun count sub s =
+    let
+      fun loop ss n =
+        (case Substring.position sub ss of
+           (_, rest) =>
+             if Substring.isEmpty rest then n
+             else loop (Substring.triml (size sub) rest) (n + 1))
+    in loop (Substring.full s) 0 end
+  fun texts line = map (fn Seg (_, s) => s | Inner _ => "<inner>" | Nl => "<nl>") line
+  val long = "  int x = aaaa + bbbb + cccc + dddd; // a comment that is long"
+in
+val (shifted, _) = lay NONE 4 76 "if (x)"
+val _ = assert "indent" (has "\\leftskip=\\dimexpr 4\\fontdimen2\\font" shifted)
+val _ = assert "no indent" (not (has "leftskip" (#1 (lay NONE 0 76 "if (x)"))))
+val _ = assert "short lines stay" (count "\\isanewline" (#1 (lay NONE 0 76 long)) = 0)
+val (broken, n) = lay (SOME 1) 0 30 long
+val _ = assert "margin breaks" (count "\\isanewline" broken >= 1 andalso n = 1)
+val _ = assert "continuations have no number"
+  (has "upshape 1}" broken andalso not (has "upshape 2}" broken) andalso has "upshape }" broken)
+val _ = assert "indent counts against the margin"
+  (count "\\isanewline" (#1 (lay NONE 20 50 long)) > count "\\isanewline" (#1 (lay NONE 0 50 long)))
+(* the breaking itself: at blanks, the continuation indented by the line's indentation and two *)
+val _ = assert "break_line"
+  (map texts (break_line 20 (coalesce (scan false long))) =
+     [["  ", "int", " x = aaaa +"], ["    bbbb + cccc +"], ["    dddd; ", "// a"],
+      ["    ", "comment that is"], ["    ", "long"]])
+val _ = assert "a long word is cut"
+  (map (String.concat o texts) (break_line 10 (scan false "abcdefghijklmnopqrstuvwxyz")) =
+     ["abcdefghij", "  klmnopqr", "  stuvwxyz"])
+val _ = assert "no breaks within the width"
+  (length (break_line 76 (coalesce (scan false long))) = 1)
 end
 
 (* the numbering: offsets order the listings, a listing is counted once however often it is

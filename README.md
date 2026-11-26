@@ -18,8 +18,8 @@ front-ends (C11, occam 2, Scala 3, MicroRust, Ada/SPARK, Go, Java, ARM Cortex-M7
 programming languages into Isabelle/PIDE using this framework. The part that all of them share, and
 that is not specific to a language, is `Isabelle_Lex-Yacc/Doc_Listing.thy`: the document
 antiquotation `@{X [options] "<text>"}` of each front-end sets a fragment of the language `X` in a
-document with the layout of a program listing (options `display`, `checking_level`, `numbering` and
-`size`), without using the LaTeX package `listings`.
+document with the layout of a program listing (options `display`, `checking_level`, `numbering`,
+`size`, `indent` and `margin`), without using the LaTeX package `listings`.
 
 ## Authors
 
