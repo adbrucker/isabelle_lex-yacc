@@ -48,7 +48,7 @@
  ******************************************************************************)
 
 theory C11
-  imports  "C11_Parser" "C11_AnaEval" "../../Isabelle_Lex-Yacc/Doc_Listing"
+  imports  "C11_Parser" "C11_AnaEval" "PL_DocMod_Base.Doc_Listing"
   keywords "c11" "c11_ident" "c11_expr" "c11_statement" "c11_predef" :: thy_decl
   and      "c11_file" :: thy_load
   and      "c11_reject" "c11_ident_reject" "c11_expr_reject"
@@ -885,7 +885,7 @@ subsection\<open>The Document Antiquotation \<open>@{c11 [options] "<text>"}\<cl
 
 text\<open>
   The antiquotation sets a fragment of C11 in a document with the layout of a program listing
-  (see \<^verbatim>\<open>Isabelle_Lex-Yacc/Doc_Listing.thy\<close> for the options \<open>display\<close>, \<open>checking_level\<close>,
+  (see \<^verbatim>\<open>Base/Doc_Listing.thy\<close> for the options \<open>display\<close>, \<open>checking_level\<close>,
   \<open>numbering\<close>, \<open>size\<close>, \<open>indent\<close> and
   \<open>margin\<close>, and for the layout). What belongs to C11 is here: the lexical
   description (the C keywords (including those of C11), the comments (\<open>/* */\<close> and \<open>//\<close>) and the strings and characters; the preprocessor lines are set as they stand) and the reading of the text: with \<open>checking_level\<close> 1 as a translation unit, a statement, an expression or a name, whatever the text is (the one grammar of C11 decides);

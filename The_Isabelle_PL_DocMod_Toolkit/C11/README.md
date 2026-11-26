@@ -33,7 +33,7 @@ on top of the generic `ml_lex_yacc` command of this repository.
   `margin` (breaks the lines of a block that are longer). Keywords come in the keyword style of
   Isabelle (and its colour with `xcolor`); the antiquotations for terms and types in comments are
   set with the standard layout, any other antiquotation is an error there. The
-  language-independent part is `Doc_Listing.thy` of the engine, `../../Isabelle_Lex-Yacc`.
+  language-independent part is `Doc_Listing.thy` of the toolkit's base, `../Base`.
 * **Commands**: `c11` (a translation unit), `c11_ident`, `c11_expr`,
   `c11_statement`, `c11_predef` (declare a header's effect), `c11_file` (an
   external `.c`/`.h` file), the silent negative-test variants `*_reject`,
@@ -57,19 +57,19 @@ on top of the generic `ml_lex_yacc` command of this repository.
 
 ## Building and the manual
 
-The session is independent of the other sessions of this repository: build it on
-its own, never together with them. Isabelle2026 is the supported version. Unlike
-the other front-ends the manual is part of the session itself (there is no
-`ROOTS` file and no sub-session):
+The session is a sub-session of `PL_DocMod_Base` (`../Base`), which sits on the AFP's
+`Isabelle_Lex-Yacc`; the commands are run from the toolkit folder, whose `ROOTS` lists the base and
+all members. Isabelle2026 with the AFP is the supported version. Unlike the other front-ends the
+manual is part of the session itself (there is no `ROOTS` file and no sub-session):
 
 ```sh
-isabelle build -d C11 C11      # all theories, tests and the manual
+isabelle build -d . C11      # all theories, tests and the manual
 ```
 
 The manual is generated, not stored in the repository: building `C11` writes it
 to `C11/output/document.pdf` (the `output` folders are git-ignored). Building
 with `-c` regenerates it from scratch. To work interactively, open a theory
-importing `C11` with `isabelle jedit -d C11 -l C11`.
+importing `C11` with `isabelle jedit -d . -l C11`.
 
 `c11_export_h` and `c11_export_c` write `.c` and `.h` files next to the exporting
 theory; those are generated on every build and are git-ignored (`examples/` holds

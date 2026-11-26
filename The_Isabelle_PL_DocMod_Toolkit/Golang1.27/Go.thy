@@ -49,7 +49,7 @@
  ******************************************************************************)
 
 theory Go
-  imports "Go_Parser" "Go_AnaEval" "../../Isabelle_Lex-Yacc/Doc_Listing"
+  imports "Go_Parser" "Go_AnaEval" "PL_DocMod_Base.Doc_Listing"
   keywords "go" "go_decl" "go_stmt" "go_ident" "go_expr" "go_type" :: thy_decl
   and      "go_file" :: thy_load
   and      "go_reject" "go_decl_reject" "go_stmt_reject" "go_ident_reject"
@@ -385,7 +385,7 @@ subsection\<open>The Document Antiquotation \<open>@{go [options] "<text>"}\<clo
 
 text\<open>
   The antiquotation sets a fragment of Go in a document with the layout of a program listing
-  (see \<^verbatim>\<open>Isabelle_Lex-Yacc/Doc_Listing.thy\<close> for the options \<open>display\<close>, \<open>checking_level\<close>,
+  (see \<^verbatim>\<open>Base/Doc_Listing.thy\<close> for the options \<open>display\<close>, \<open>checking_level\<close>,
   \<open>numbering\<close>, \<open>size\<close>, \<open>indent\<close> and
   \<open>margin\<close>, and for the layout). What belongs to Go is here: the lexical
   description (the keywords of Go, the comments (\<open>//\<close> and \<open>/* */\<close>) and the strings, raw strings and runes) and the reading of the text: with \<open>checking_level\<close> 1 as a file, or else as declarations, or else as statements, or else as an expression, or else as a type;

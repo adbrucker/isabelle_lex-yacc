@@ -49,7 +49,7 @@
  ******************************************************************************)
 
 theory MicroRust
-  imports "MicroRust_Parser" "MicroRust_AnaEval" "../../Isabelle_Lex-Yacc/Doc_Listing"
+  imports "MicroRust_Parser" "MicroRust_AnaEval" "PL_DocMod_Base.Doc_Listing"
   keywords "microrust" "microrust_body" "microrust_ident" 
            "microrust_expr" "microrust_type" :: thy_decl
   and      "microrust_file" :: thy_load
@@ -394,7 +394,7 @@ subsection\<open>The Document Antiquotation \<open>@{microrust [options] "<text>
 
 text\<open>
   The antiquotation sets a fragment of MicroRust in a document with the layout of a program listing
-  (see \<^verbatim>\<open>Isabelle_Lex-Yacc/Doc_Listing.thy\<close> for the options \<open>display\<close>, \<open>checking_level\<close>,
+  (see \<^verbatim>\<open>Base/Doc_Listing.thy\<close> for the options \<open>display\<close>, \<open>checking_level\<close>,
   \<open>numbering\<close>, \<open>size\<close>, \<open>indent\<close> and
   \<open>margin\<close>, and for the layout). What belongs to MicroRust is here: the lexical
   description (the keywords of MicroRust, the comments (\<open>//\<close>, and \<open>/* */\<close> which nest) and the strings and characters) and the reading of the text: with \<open>checking_level\<close> 1 as a crate, or else as a body, or else as an expression, or else as a type;

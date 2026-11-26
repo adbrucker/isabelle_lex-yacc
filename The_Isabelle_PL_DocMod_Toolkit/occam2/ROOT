@@ -1,16 +1,11 @@
 chapter AFP
 
-(* Independent of the engine session "../../Isabelle_Lex-Yacc/ROOT" and of "../C11/ROOT"
-   ("C11") for the same reason the latter is: "directories .." reaches
-   "LexYacc.thy"/"YaccLib.thy" for "Occam2_Parser.thy"'s own relative import,
-   which makes the sessions unable to share one build graph. Build with
-   "isabelle build -d occam2 Occam2" - never together with the other two in
-   the same invocation. The manual is a sub-session of this one ("manual/ROOT",
-   found through "ROOTS"); see there for how to produce the PDF. *)
-session "Occam2" (AFP) = HOL +
+(* A sub-session of "PL_DocMod_Base" (../Base: the adapter "ml_lex_yacc_state" on top of the
+   AFP's "Isabelle_Lex-Yacc", and "Doc_Listing"). Build from the toolkit folder with
+   "isabelle build -d . Occam2" ("../ROOTS" lists the base and all members).
+   "occam2/ROOTS" makes the manual's sub-session "Occam2_Manual" visible. *)
+session "Occam2" (AFP) = "PL_DocMod_Base" +
   options [timeout = 1200]
-  directories
-    "../../Isabelle_Lex-Yacc"
   theories
     Occam2 (global)
     Occam2_Tests

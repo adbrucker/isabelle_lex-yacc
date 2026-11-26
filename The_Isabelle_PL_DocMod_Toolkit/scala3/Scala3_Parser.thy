@@ -28,7 +28,7 @@
  ******************************************************************************)
 
 theory Scala3_Parser
-  imports "../../Isabelle_Lex-Yacc/LexYacc" "Scala3_Ast"
+  imports "PL_DocMod_Base.LexYacc_State" "Scala3_Ast"
 begin
 
 section\<open>Lexer and Parser for Scala 3\<close>
@@ -37,7 +37,7 @@ text\<open>
   This theory formalizes the Scala 3 grammar of the \<^emph>\<open>Scala 3 Syntax Summary\<close>
   (\<^verbatim>\<open>docs.scala-lang.org/scala3/reference/syntax.html\<close>) as an ml-lex/ml-yacc
   lexer/parser pair, built, like \<^verbatim>\<open>C11_Parser.thy\<close> and \<^verbatim>\<open>Occam2_Parser.thy\<close>, with
-  this repository's own \<^verbatim>\<open>ml_lex_yacc [state]\<close> command (a re-entrant parser:
+  this repository's own \<^verbatim>\<open>ml_lex_yacc_state\<close> command (a re-entrant parser:
   every parse has its own state object).
 
   \<^bold>\<open>What is covered, and why.\<close> The aim is a front-end that is \<^emph>\<open>useful\<close> for real
@@ -102,8 +102,8 @@ text\<open>
 ML\<open>
 (* Everything the lexer and the grammar actions need to remember during one
    parse lives in one state object, created per parse ("init") and handed to
-   the lexer (ML-Lex %arg) and the parser (ML-Yacc %arg) by "ml_lex_yacc
-   [state]" - nothing is shared between parses.
+   the lexer (ML-Lex %arg) and the parser (ML-Yacc %arg) by "ml_lex_yacc_state"
+   (the re-entrant ml_lex_yacc) - nothing is shared between parses.
      base        - the library's own part: source, context, position table
      pending     - comments lexed since the previous real token
      attached    - the comments that have been attached to a token position
@@ -228,7 +228,7 @@ SML_import \<open>structure Scala3_State = struct open Scala3_State end\<close>
 SML_import \<open>structure Scala3_Comments = struct open Scala3_Comments end\<close>
 SML_import \<open>structure Scala3_Layout = struct open Scala3_Layout end\<close>
 
-ml_lex_yacc [verbose, state] "Scala3" where
+ml_lex_yacc_state [verbose] "Scala3" where
 
 lex_user_declarations\<open>
 (* The lexer's and the parser's argument is the per-parse state of

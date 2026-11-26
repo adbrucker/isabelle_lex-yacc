@@ -443,7 +443,7 @@ text\<open>
   once the theory has been evaluated again, after a listing before them has been removed. With the
   package \<^verbatim>\<open>xcolor\<close> the keywords are in the colour of the keywords of Isabelle/jEdit, unless the
   document sets another in \<^verbatim>\<open>\isakeyword\<close>, and the comments in the colour of its comments.
-  The language-independent part is \<^verbatim>\<open>Isabelle_Lex-Yacc/Doc_Listing.thy\<close>; another front-end
+  The language-independent part is \<^verbatim>\<open>Base/Doc_Listing.thy\<close>; another front-end
   gets the antiquotation by giving it its lexical description and a function that reads a text.
 \<close>
 

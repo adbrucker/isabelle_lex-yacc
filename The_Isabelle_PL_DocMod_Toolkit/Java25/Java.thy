@@ -49,7 +49,7 @@
  ******************************************************************************)
 
 theory Java
-  imports "Java_Parser" "Java_AnaEval" "../../Isabelle_Lex-Yacc/Doc_Listing"
+  imports "Java_Parser" "Java_AnaEval" "PL_DocMod_Base.Doc_Listing"
   keywords "java" "java_decl" "java_stmt" "java_ident" "java_expr" "java_type" :: thy_decl
   and      "java_file" :: thy_load
   and      "java_reject" "java_decl_reject" "java_stmt_reject" "java_ident_reject"
@@ -393,7 +393,7 @@ subsection\<open>The Document Antiquotation \<open>@{java [options] "<text>"}\<c
 
 text\<open>
   The antiquotation sets a fragment of Java in a document with the layout of a program listing
-  (see \<^verbatim>\<open>Isabelle_Lex-Yacc/Doc_Listing.thy\<close> for the options \<open>display\<close>, \<open>checking_level\<close>,
+  (see \<^verbatim>\<open>Base/Doc_Listing.thy\<close> for the options \<open>display\<close>, \<open>checking_level\<close>,
   \<open>numbering\<close>, \<open>size\<close>, \<open>indent\<close> and
   \<open>margin\<close>, and for the layout). What belongs to Java is here: the lexical
   description (the keywords of Java, the comments (\<open>//\<close> and \<open>/* */\<close>) and the strings and characters) and the reading of the text: with \<open>checking_level\<close> 1 as a compilation unit, or else as declarations, or else as statements, or else as an expression, or else as a type;

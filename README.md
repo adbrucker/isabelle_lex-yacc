@@ -15,8 +15,12 @@ These tools have been modified in several ways. In particular, they have been mo
 
 The folder [`The_Isabelle_PL_DocMod_Toolkit`](The_Isabelle_PL_DocMod_Toolkit) contains a family of
 front-ends (C11, occam 2, Scala 3, MicroRust, Ada/SPARK, Go, Java, ARM Cortex-M7) that embed
-programming languages into Isabelle/PIDE using this framework. The part that all of them share, and
-that is not specific to a language, is `Isabelle_Lex-Yacc/Doc_Listing.thy`: the document
+programming languages into Isabelle/PIDE using this framework. They run on the AFP entry
+`Isabelle_Lex-Yacc` as it is, through an adapter in the toolkit's base session
+(`The_Isabelle_PL_DocMod_Toolkit/Base`): `ml_lex_yacc_state`, a re-entrant variant of `ml_lex_yacc`
+(every parse has a state object of its own). The engine in this repository carries the same
+extension as the option `ml_lex_yacc [state]`. The base also holds the part that all front-ends
+share and that is not specific to a language, `Doc_Listing.thy`: the document
 antiquotation `@{X [options] "<text>"}` of each front-end sets a fragment of the language `X` in a
 document with the layout of a program listing (options `display`, `checking_level`, `numbering`,
 `size`, `indent` and `margin`), without using the LaTeX package `listings`.

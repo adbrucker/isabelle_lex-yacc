@@ -1,5 +1,5 @@
 theory Occam2_Parser
-  imports "../../Isabelle_Lex-Yacc/LexYacc" "Occam2_Ast"
+  imports "PL_DocMod_Base.LexYacc_State" "Occam2_Ast"
 begin
 
 section\<open>Lexer and Parser for occam 2\<close>
@@ -56,8 +56,8 @@ text\<open>
 ML\<open>
 (* Everything the lexer and the grammar actions need to remember during one
    parse lives in one state object, created per parse ("init") and handed to
-   the lexer (ML-Lex %arg) and the parser (ML-Yacc %arg) by the "[state]" mode
-   of ml_lex_yacc - nothing is shared between parses, so any number can run at
+   the lexer (ML-Lex %arg) and the parser (ML-Yacc %arg) by "ml_lex_yacc_state"
+   (the re-entrant ml_lex_yacc) - nothing is shared between parses, so any number can run at
    once. (The previous versions of this theory kept the same data in
    process-wide variables, which two simultaneous parses corrupted.)
      base        - the library's own part: source, context, position table
@@ -162,7 +162,7 @@ SML_import \<open>structure Occam2_Ast = struct open Occam2_Ast end\<close>
 SML_import \<open>structure Occam2_Comments = struct open Occam2_Comments end\<close>
 SML_import \<open>structure Occam2_Layout = struct open Occam2_Layout end\<close>
 
-ml_lex_yacc [verbose, state] "Occam2" where
+ml_lex_yacc_state [verbose] "Occam2" where
 lex_user_declarations\<open>
 (* The lexer's and the parser's argument is the per-parse state of
    "Occam2_State" (the lexer rules and the grammar actions call it "st"); "init"

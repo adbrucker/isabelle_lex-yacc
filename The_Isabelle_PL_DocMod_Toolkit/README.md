@@ -4,8 +4,9 @@ A family of front-ends that embed programming languages into Isabelle/PIDE as *d
 the source text lives inside theory files, is parsed by a real grammar, is bound and (to a
 language-specific degree) typed, shows up in the editor with hyperlinks, hovers and markup, and can
 carry antiquotations and be evaluated or exported. All members are built with the `ml_lex_yacc`
-framework in [`../Isabelle_Lex-Yacc`](../Isabelle_Lex-Yacc) (the engine, which is not itself a
-member of the family) and follow the design of Isabelle/C, Version 2.0 (`C11`).
+framework, the AFP entry `Isabelle_Lex-Yacc` (the engine, which is not itself a member of the
+family), through the adapter in [`Base`](Base), and follow the design of Isabelle/C, Version 2.0
+(`C11`).
 
 | Folder          | Language                          | Session         | Manual session     |
 |-----------------|-----------------------------------|-----------------|--------------------|
@@ -45,29 +46,46 @@ enlarge the LaTeX footprint). The options are
 
 In the comments of a fragment the antiquotations for terms and types (`term`, `type`) are set with
 the standard layout of terms and types of Isabelle; any other antiquotation is an error there. The
-part common to all members is [`Doc_Listing.thy`](../Isabelle_Lex-Yacc/Doc_Listing.thy) of the engine;
+part common to all members is [`Doc_Listing.thy`](Base/Doc_Listing.thy) of the base session;
 a member contributes its keywords, comments and strings, and the way its parser reads the text.
+
+## The base session and the adapter
+
+The members are sub-sessions of `PL_DocMod_Base` ([`Base`](Base)), itself a sub-session of the
+AFP's `Isabelle_Lex-Yacc`, used unchanged. The base holds what the members share:
+
+* `LexYacc_State.thy`, the **adapter**. The members' parsers are *re-entrant*: every parse has a
+  state object of its own (`Lex_yacc_state`), handed to the lexer and the parser as their `%arg`,
+  so that Isabelle can check any number of parses in parallel. The AFP's `ml_lex_yacc` has no such
+  variant yet, and a command cannot be redefined, so the adapter adds `Lex_yacc_state` and a
+  command of its own, `ml_lex_yacc_state` - `ml_lex_yacc` with the state wired in (same
+  specification blocks, the options `verbose`, `no_reflect`, `no_linking`, `lex_only`,
+  `yacc_only`; not `expert`). Its code is a literal copy of a patch for the engine
+  (`Lex_yacc_state` in `YaccLib.thy` and an option `[state]` of `ml_lex_yacc` in `LexYacc.thy`,
+  on the branch `parse-state` of this repository). The limits: the copy of the generator
+  (`MlLexYacc.generate`) has to follow changes of the engine, and generation - not parsing - runs
+  under the engine's global lock, as for `ml_lex_yacc`. Once the patch is in the AFP, the adapter
+  shrinks to `ml_lex_yacc_state` as a synonym of `ml_lex_yacc [state]`.
+  `LexYacc_State_Calc.thy` and `LexYacc_State_Tests.thy` test it, with parallel parses.
+* `Doc_Listing.thy`, the language-independent part of the document antiquotations (above), and
+  its tests `Doc_Listing_Tests.thy`.
 
 ## Building
 
-Every front-end is an independent session: it reaches `LexYacc.thy` and `YaccLib.thy` of the
-engine through `directories "../../Isabelle_Lex-Yacc"` and a relative import. A directory can be
-claimed by one session only, so the sessions cannot share one build graph (and there is
-deliberately no `ROOTS` file in this folder): build the members **one at a time**, each with its
-own `-d`. From the root of the repository:
+[`ROOTS`](ROOTS) in this folder lists the base and the eight members (the member folders list
+their manual sub-sessions in their own `ROOTS`), so one `-d` reaches every session. The AFP must be
+registered as a component of Isabelle (`isabelle components -u <AFP>/thys`). From this folder:
 
 ```sh
-isabelle build -d The_Isabelle_PL_DocMod_Toolkit/Java25 Java25
-isabelle build -d The_Isabelle_PL_DocMod_Toolkit/Java25 Java_Manual
+isabelle build -d . PL_DocMod_Base
+isabelle build -d . Java25
+isabelle build -d . Java_Manual
 ```
 
-Each member folder except `C11` has a `ROOTS` file that makes its manual sub-session visible to that `-d`. From
-inside this folder the same builds read `isabelle build -d Java25 Java25`, as in the READMEs of the
-individual front-ends. Isabelle2026 is the supported version.
+and in the same way for the other sessions in the table above. Isabelle2026 is the supported
+version.
 
-The engine itself is built from the root of the repository, which has a `ROOTS` file naming it:
-`isabelle build -d . Isabelle_Lex-Yacc` (never together with a member: both claim the directory of the
-engine). For the moment the builds use the engine of this branch: if the AFP is registered as a
-component of Isabelle, its own session `Isabelle_Lex-Yacc` clashes with this one ("Duplicate
-session"), so the AFP has to be switched off while working here:
-`isabelle components -x <AFP>/thys`, and `isabelle components -u <AFP>/thys` to switch it on again.
+The engine of this repository, `../Isabelle_Lex-Yacc`, is the AFP entry with the patch above; it
+is built from the root of the repository, which has a `ROOTS` file naming it:
+`isabelle build -d . Isabelle_Lex-Yacc`. Its session name is the AFP's, so that build needs the AFP
+switched off (`isabelle components -x <AFP>/thys`).

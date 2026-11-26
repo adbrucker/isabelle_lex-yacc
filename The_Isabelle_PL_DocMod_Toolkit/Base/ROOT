@@ -1,0 +1,19 @@
+chapter AFP
+
+(* The base of the toolkit: what the eight front-ends share, on top of the AFP's
+   "Isabelle_Lex-Yacc" (unchanged):
+   - "LexYacc_State": the adapter - the per-parse state "Lex_yacc_state" and the command
+     "ml_lex_yacc_state", a re-entrant "ml_lex_yacc" (see the theory for why and how);
+   - "Doc_Listing": the language-independent part of the document antiquotations @{X ...}.
+   The front-ends are sub-sessions of this one. Build everything with
+     isabelle build -d The_Isabelle_PL_DocMod_Toolkit <session>
+   ("The_Isabelle_PL_DocMod_Toolkit/ROOTS" lists this folder and the eight front-ends). *)
+session "PL_DocMod_Base" (AFP) = "Isabelle_Lex-Yacc" +
+  options [timeout = 600]
+  theories
+    LexYacc_State
+    Doc_Listing
+  theories [document = false]
+    LexYacc_State_Calc
+    LexYacc_State_Tests
+    Doc_Listing_Tests

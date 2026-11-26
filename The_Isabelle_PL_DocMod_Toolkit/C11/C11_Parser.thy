@@ -28,7 +28,7 @@
  ******************************************************************************)
 
 theory C11_Parser
-  imports "../../Isabelle_Lex-Yacc/LexYacc" "C11_Ast"
+  imports "PL_DocMod_Base.LexYacc_State" "C11_Ast"
 begin
 
 text\<open>
@@ -236,7 +236,7 @@ text\<open>
   one parse\<close> - the pending and attached comments, the antiquotation scanner, the
   typedef names seen so far - lives in one state object (\<^verbatim>\<open>C11_State\<close>), created
   for the parse and handed to the lexer (ML-Lex's \<open>%arg\<close>) and the parser
-  (ML-Yacc's \<open>%arg\<close>) by the \<open>[state]\<close> mode of \<open>ml_lex_yacc\<close>. Nothing is shared
+  (ML-Yacc's \<open>%arg\<close>) by \<open>ml_lex_yacc_state\<close>, the re-entrant \<open>ml_lex_yacc\<close>. Nothing is shared
   between parses, so any number can run at once. (An earlier version kept this
   data in process-wide variables, which two simultaneous parses corrupted; two
   techniques that look like fixes - \<^verbatim>\<open>Thread_Data\<close> variables, plain
@@ -434,7 +434,7 @@ SML_import \<open>structure C_Ast = struct open C_Ast end\<close>
 SML_import \<open>structure C11_State = struct open C11_State end\<close>
 SML_import \<open>structure C11_Comments = struct open C11_Comments end\<close>
 
-ml_lex_yacc [verbose, state] "C11" where
+ml_lex_yacc_state [verbose] "C11" where
 lex_user_declarations\<open>
 (* State kept for lexically recognizing "@tag \<open>...\<close>" antiquotations inside
    comments (see the ANTIQ state below): the nesting depth of the cartouche

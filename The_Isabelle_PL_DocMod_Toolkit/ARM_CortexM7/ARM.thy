@@ -50,7 +50,7 @@
 
 
 theory ARM
-  imports "ARM_Parser" "ARM_AnaEval" "ARM_Flow" "../../Isabelle_Lex-Yacc/Doc_Listing"
+  imports "ARM_Parser" "ARM_AnaEval" "ARM_Flow" "PL_DocMod_Base.Doc_Listing"
   keywords "arm" "arm_stmt" "arm_ident" "arm_expr" :: thy_decl
   and      "arm_file" :: thy_load
   and      "arm_reject" "arm_stmt_reject" "arm_ident_reject" "arm_expr_reject" :: diag
@@ -361,7 +361,7 @@ subsection\<open>The Document Antiquotation \<open>@{arm [options] "<text>"}\<cl
 
 text\<open>
   The antiquotation sets a fragment of assembly in a document with the layout of a program listing
-  (see \<^verbatim>\<open>Isabelle_Lex-Yacc/Doc_Listing.thy\<close> for the options and the layout). What belongs to the
+  (see \<^verbatim>\<open>Base/Doc_Listing.thy\<close> for the options and the layout). What belongs to the
   assembler is here: the keywords (the mnemonics, which are decoded as the parser decodes them,
   and the directives, the words that start with a dot, except the local labels \<open>.L\<close>\<^emph>\<open>n\<close>), the
   comments (\<open>@\<close> and \<open>//\<close> to the end of the line, \<open>/* */\<close>, \<open>#\<close> at the start of a line) and

@@ -37,7 +37,7 @@ The concepts are those of the C11 project, carried over one for one:
   `margin` (breaks the lines of a block that are longer). Keywords come in the keyword style of
   Isabelle (and its colour with `xcolor`); the antiquotations for terms and types in comments are
   set with the standard layout, any other antiquotation is an error there. The
-  language-independent part is `Doc_Listing.thy` of the engine, `../../Isabelle_Lex-Yacc`.
+  language-independent part is `Doc_Listing.thy` of the toolkit's base, `../Base`.
 * **Navigation**: the optional `[navi]` string (`u`, `U`, `r`, `d`) re-targets
   an antiquotation from the node it is attached to to a parent, sibling or
   child, with the same rules as in C11.
@@ -84,22 +84,22 @@ run at the end of every `occam2` / `occam2_file`.
 
 ## Building
 
-The session is independent of the other sessions of this repository (the
-engine `../../Isabelle_Lex-Yacc/ROOT` and `../C11/ROOT`): build it on its own, never together with
-them. Isabelle2026 is the supported version.
+The session is a sub-session of `PL_DocMod_Base` (`../Base`), which sits on the AFP's
+`Isabelle_Lex-Yacc`; the commands are run from the toolkit folder, whose `ROOTS` lists the base and
+all members. Isabelle2026 with the AFP is the supported version.
 
 ```sh
-isabelle build -d occam2 Occam2            # all theories and tests
-isabelle build -d occam2 Occam2_Manual     # the manual: manual/output/document.pdf
+isabelle build -d . Occam2            # all theories and tests
+isabelle build -d . Occam2_Manual     # the manual: manual/output/document.pdf
 ```
 
 The manual is generated, not stored in the repository: building `Occam2_Manual`
 writes it to `occam2/manual/output/document.pdf` (the `output` folders
 are git-ignored). Building the session with `-c` regenerates it from scratch.
 
-`occam2/ROOTS` makes the manual's sub-session visible to `-d occam2`. To work
+`occam2/ROOTS` makes the manual's sub-session visible to `-d .`. To work
 interactively, open a theory importing `Occam2` with
-`isabelle jedit -d occam2 -l Occam2`.
+`isabelle jedit -d . -l Occam2`.
 
 `occam2_export` writes `.occ` files next to the exporting theory; those are
 generated on every build and are git-ignored (`examples/` holds the real
@@ -112,7 +112,7 @@ documented in the manual's *Limitations* section: indentation is checked for
 consistency, not for exact width; compiler directives (`#USE`, `#INCLUDE`, ...)
 are not recognised; there is no type or usage checking; four benign yacc
 conflicts are resolved in the intended way. The parser is re-entrant: it is
-built with `ml_lex_yacc [state]`, so every parse has its own state object and
+built with `ml_lex_yacc_state`, so every parse has its own state object and
 any number of parses may run at the same time.
 
 ## License

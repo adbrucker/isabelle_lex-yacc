@@ -82,7 +82,7 @@ The concepts are those of the C11 project, carried over one for one:
   `margin` (breaks the lines of a block that are longer). Keywords come in the keyword style of
   Isabelle (and its colour with `xcolor`); the antiquotations for terms and types in comments are
   set with the standard layout, any other antiquotation is an error there. The
-  language-independent part is `Doc_Listing.thy` of the engine, `../../Isabelle_Lex-Yacc`.
+  language-independent part is `Doc_Listing.thy` of the toolkit's base, `../Base`.
 * **Commands**: `arm` (a file), `arm_stmt` (lines), `arm_expr`, `arm_ident`, `arm_file` (an
   external `.s` file), the silent negative-test variants `*_reject`, `arm_export`,
   `set_armenv_default` / `reset_armenv`, and `setup_backend` (the semantic-backend hook: an ML
@@ -128,15 +128,16 @@ end
 ## Building
 
 The session is `ARM_CortexM7`, the theories and the commands are called `ARM` and `arm`. The session
-is independent of the other sessions of this repository: build it on its own, never together with
-them. Isabelle2026 is the supported version.
+is a sub-session of `PL_DocMod_Base` (`../Base`), which sits on the AFP's `Isabelle_Lex-Yacc`; the
+commands are run from the toolkit folder, whose `ROOTS` lists the base and all members. Isabelle2026
+with the AFP is the supported version.
 
 ```sh
-isabelle build -d ARM_CortexM7 ARM_CortexM7      # all theories and tests
-isabelle build -d ARM_CortexM7 ARM_Manual        # the manual: ARM_CortexM7/manual/output/document.pdf
+isabelle build -d . ARM_CortexM7      # all theories and tests
+isabelle build -d . ARM_Manual        # the manual: ARM_CortexM7/manual/output/document.pdf
 ```
 
-To work interactively, open a theory importing `ARM` with `isabelle jedit -d ARM_CortexM7 -l ARM_CortexM7`.
+To work interactively, open a theory importing `ARM` with `isabelle jedit -d . -l ARM_CortexM7`.
 
 ## Tests
 
@@ -148,7 +149,7 @@ target,
 
 ```sh
 clang --target=thumbv7em-none-eabihf -mcpu=cortex-m7 -O2 -S -o out.s file.c
-ARM_SRC=/path/to/the/s/files isabelle build -d ARM_CortexM7 ARM_CortexM7
+ARM_SRC=/path/to/the/s/files isabelle build -d . ARM_CortexM7
 ```
 
 (also with `-g`, `-fPIC`, `-ffunction-sections`, `-mcpu=cortex-m4`, soft float, C++ with exceptions: the

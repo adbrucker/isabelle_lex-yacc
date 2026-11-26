@@ -36,7 +36,7 @@ exactly the tokens of the source, and read again to the same text.
 
 The concepts are those of the C11 project, carried over one for one:
 
-* **Parsing** with `ml_lex_yacc [state]` into a real abstract syntax tree (`java_ast.ML`) with a
+* **Parsing** with `ml_lex_yacc_state` into a real abstract syntax tree (`java_ast.ML`) with a
   source position at every node; every parse has its own state object, so parses are re-entrant.
 * **Binding**: every declaration and every resolved name use is reported with Isabelle's entity
   markup (hover, click-through), with Java's several name spaces (variables, types, methods,
@@ -70,7 +70,7 @@ The concepts are those of the C11 project, carried over one for one:
   `margin` (breaks the lines of a block that are longer). Keywords come in the keyword style of
   Isabelle (and its colour with `xcolor`); the antiquotations for terms and types in comments are
   set with the standard layout, any other antiquotation is an error there. The
-  language-independent part is `Doc_Listing.thy` of the engine, `../../Isabelle_Lex-Yacc`.
+  language-independent part is `Doc_Listing.thy` of the toolkit's base, `../Base`.
 * **Commands**: `java` (a compilation unit: ordinary, modular or compact), `java_decl` (member
   declarations without a class around them), `java_stmt` (block statements), `java_expr`,
   `java_type`, `java_ident`, `java_file` (an external `.java` file), the silent negative-test
@@ -109,26 +109,27 @@ end
 | `Java_Tests.thy` | parser-level tests (round trip, idempotence, the decisions of the stream, rejection) and the JDK corpus |
 | `Java_Cmd_Tests.thy` | command-level tests: binding, navigation, levels, `java_file`, export, backend |
 | `Java_Listing_Tests.thy` | tests of the document antiquotation `@{java}`: inline and block, the options, numbering, errors |
-| `manual/` | the manual (`Java_Manual.thy`, a sub-session `Java_Manual` with live examples; `ROOTS` makes it visible to `-d Java25`) |
+| `manual/` | the manual (`Java_Manual.thy`, a sub-session `Java_Manual` with live examples; listed in `Java25/ROOTS`) |
 | `examples/` | Java programs (`Hello`, `Stack`, `Shapes`, `Flow`, a compact source file, a module declaration), read by `java_file` in the tests |
 
 ## Building
 
 The session is `Java25`, the theories and the commands are called `Java` and `java`. The session is
-independent of the other sessions of this repository: build it on its own, never together with
-them. Isabelle2026 is the supported version.
+a sub-session of `PL_DocMod_Base` (`../Base`), which sits on the AFP's `Isabelle_Lex-Yacc`; the
+commands are run from the toolkit folder, whose `ROOTS` lists the base and all members. Isabelle2026
+with the AFP is the supported version.
 
 ```sh
-isabelle build -d Java25 Java25      # all theories and tests
+isabelle build -d . Java25      # all theories and tests
 ```
 
 The manual, with live examples run against the real commands, is a sub-session:
 
 ```sh
-isabelle build -d Java25 Java_Manual     # writes Java25/manual/output/document.pdf
+isabelle build -d . Java_Manual     # writes Java25/manual/output/document.pdf
 ```
 
-To work interactively, open a theory importing `Java` with `isabelle jedit -d Java25 -l Java25`.
+To work interactively, open a theory importing `Java` with `isabelle jedit -d . -l Java25`.
 
 ## The platform
 
@@ -161,7 +162,7 @@ environment variable `JAVA_SRC` names one, for instance the source archive of Is
 
 ```sh
 unzip $ISABELLE_JDK_HOME/lib/src.zip -d /tmp/jdksrc
-JAVA_SRC=/tmp/jdksrc isabelle build -d Java25 Java25
+JAVA_SRC=/tmp/jdksrc isabelle build -d . Java25
 ```
 
 `Java_Cmd_Tests.thy` counts the entity markups for each scoping rule (without the platform, so

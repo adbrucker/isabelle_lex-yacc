@@ -48,7 +48,7 @@
  ******************************************************************************)
 
 theory Scala3
-  imports "Scala3_Parser" "Scala3_AnaEval" "../../Isabelle_Lex-Yacc/Doc_Listing"
+  imports "Scala3_Parser" "Scala3_AnaEval" "PL_DocMod_Base.Doc_Listing"
   keywords "scala3" "scala3_ident" "scala3_expr" "scala3_type" :: thy_decl
   and      "scala3_file" :: thy_load
   and      "scala3_reject" "scala3_ident_reject" "scala3_expr_reject"
@@ -351,7 +351,7 @@ subsection\<open>The Document Antiquotation \<open>@{scala3 [options] "<text>"}\
 
 text\<open>
   The antiquotation sets a fragment of Scala 3 in a document with the layout of a program listing
-  (see \<^verbatim>\<open>Isabelle_Lex-Yacc/Doc_Listing.thy\<close> for the options \<open>display\<close>, \<open>checking_level\<close>,
+  (see \<^verbatim>\<open>Base/Doc_Listing.thy\<close> for the options \<open>display\<close>, \<open>checking_level\<close>,
   \<open>numbering\<close>, \<open>size\<close>, \<open>indent\<close> and
   \<open>margin\<close>, and for the layout). What belongs to Scala 3 is here: the lexical
   description (the keywords of Scala 3, the comments (\<open>//\<close>, and \<open>/* */\<close> which nest) and the strings and characters) and the reading of the text: with \<open>checking_level\<close> 1 as a compilation unit, or else as an expression, or else as a type;

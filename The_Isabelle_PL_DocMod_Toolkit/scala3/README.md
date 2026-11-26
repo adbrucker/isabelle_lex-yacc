@@ -9,7 +9,7 @@ analysed incrementally under Isabelle/PIDE. It is not a compiler and has no
 semantics (no type checker, no implicits resolution); it is the front-end layer
 on which such tools can be built, e.g. for Isabelle's own Scala sources.
 
-* **Parsing** with `ml_lex_yacc [state]` into a real abstract syntax tree
+* **Parsing** with `ml_lex_yacc_state` into a real abstract syntax tree
   (`scala3_ast.ML`) with a source position at every node. Parses are re-entrant
   (one state object per parse).
 * **Binding**: name uses are hyperlinked to their definitions, in two name
@@ -33,7 +33,7 @@ on which such tools can be built, e.g. for Isabelle's own Scala sources.
   `margin` (breaks the lines of a block that are longer). Keywords come in the keyword style of
   Isabelle (and its colour with `xcolor`); the antiquotations for terms and types in comments are
   set with the standard layout, any other antiquotation is an error there. The
-  language-independent part is `Doc_Listing.thy` of the engine, `../../Isabelle_Lex-Yacc`.
+  language-independent part is `Doc_Listing.thy` of the toolkit's base, `../Base`.
 * Commands: `scala3`, `scala3_expr`, `scala3_type`, `scala3_ident`,
   `scala3_file`, the silent negative-test variants (`*_reject`),
   `scala3_export`, `set_senv_default` / `reset_senv`, `setup_backend`.
@@ -90,21 +90,22 @@ pretty-printer's output for each parses again to the same text (idempotence).
 
 ## Building
 
-Build the session on its own, never together with the other sessions of this
-repository. Isabelle2026 is the supported version.
+The session is a sub-session of `PL_DocMod_Base` (`../Base`), which sits on the AFP's
+`Isabelle_Lex-Yacc`; the commands are run from the toolkit folder, whose `ROOTS` lists the base and
+all members. Isabelle2026 with the AFP is the supported version.
 
 ```sh
-isabelle build -d scala3 Scala3            # all theories and tests
-isabelle build -d scala3 Scala3_Manual     # the manual: manual/output/document.pdf
+isabelle build -d . Scala3            # all theories and tests
+isabelle build -d . Scala3_Manual     # the manual: manual/output/document.pdf
 ```
 
 The manual is generated, not stored in the repository: building `Scala3_Manual`
 writes it to `scala3/manual/output/document.pdf` (the `output` folders
 are git-ignored). Building the session with `-c` regenerates it from scratch.
 
-`scala3/ROOTS` makes the manual's sub-session visible to `-d scala3`. To work
+`scala3/ROOTS` makes the manual's sub-session visible to `-d .`. To work
 interactively, open a theory importing `Scala3` with
-`isabelle jedit -d scala3 -l Scala3`.
+`isabelle jedit -d . -l Scala3`.
 
 `scala3_export` writes `.scala` files next to the exporting theory; they are
 generated on every build and git-ignored.

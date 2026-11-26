@@ -186,7 +186,7 @@ text\<open>
   recorder, the antiquotation scanner and the position table of a parse are all
   fields of one \<^emph>\<open>state object\<close> (\<^ML_structure>\<open>Occam2_State\<close>), created for the parse and
   handed to the lexer (ML-Lex's \<open>%arg\<close>) and to the parser (ML-Yacc's \<open>%arg\<close>) by
-  the \<open>[state]\<close> mode of \<open>ml_lex_yacc\<close>. The analysis of \<open>\<section>2.2\<close> likewise keeps its
+  \<open>ml_lex_yacc_state\<close>, the re-entrant \<open>ml_lex_yacc\<close>. The analysis of \<open>\<section>2.2\<close> likewise keeps its
   bookkeeping per walk. The test suite parses twelve annotated programs at once,
   ten times over, and compares each result to the sequential one.
 \<close>
@@ -499,7 +499,7 @@ text\<open>
   once the theory has been evaluated again, after a listing before them has been removed. With the
   package \<^verbatim>\<open>xcolor\<close> the keywords are in the colour of the keywords of Isabelle/jEdit, unless the
   document sets another in \<^verbatim>\<open>\isakeyword\<close>, and the comments in the colour of its comments.
-  The language-independent part is \<^verbatim>\<open>Isabelle_Lex-Yacc/Doc_Listing.thy\<close>; another front-end
+  The language-independent part is \<^verbatim>\<open>Base/Doc_Listing.thy\<close>; another front-end
   gets the antiquotation by giving it its lexical description and a function that reads a text.
 \<close>
 

@@ -49,7 +49,7 @@
  ******************************************************************************)
 
 theory AdaSpark
-  imports "AdaSpark_Parser" "AdaSpark_AnaEval" "../../Isabelle_Lex-Yacc/Doc_Listing"
+  imports "AdaSpark_Parser" "AdaSpark_AnaEval" "PL_DocMod_Base.Doc_Listing"
   keywords "adaspark" "adaspark_body" "adaspark_ident"
            "adaspark_expr" "adaspark_type" :: thy_decl
   and      "adaspark_file" :: thy_load
@@ -389,7 +389,7 @@ subsection\<open>The Document Antiquotation \<open>@{adaspark [options] "<text>"
 
 text\<open>
   The antiquotation sets a fragment of Ada/SPARK in a document with the layout of a program listing
-  (see \<^verbatim>\<open>Isabelle_Lex-Yacc/Doc_Listing.thy\<close> for the options \<open>display\<close>, \<open>checking_level\<close>,
+  (see \<^verbatim>\<open>Base/Doc_Listing.thy\<close> for the options \<open>display\<close>, \<open>checking_level\<close>,
   \<open>numbering\<close>, \<open>size\<close>, \<open>indent\<close> and
   \<open>margin\<close>, and for the layout). What belongs to Ada/SPARK is here: the lexical
   description (the reserved words of Ada (in any case), the comments (\<open>--\<close> to the end of the line) and the strings) and the reading of the text: with \<open>checking_level\<close> 1 as a compilation unit, or else as a body, or else as an expression, or else as a type;

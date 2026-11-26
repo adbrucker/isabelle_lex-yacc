@@ -31,7 +31,7 @@ read (see *Tests*).
 
 The concepts are those of the C11 project, carried over one for one:
 
-* **Parsing** with `ml_lex_yacc [state]` into a real abstract syntax tree
+* **Parsing** with `ml_lex_yacc_state` into a real abstract syntax tree
   (`microrust_ast.ML`) with a source position at every node; every parse has its
   own state object, so parses are re-entrant. The grammar is LALR(1); the stream
   between lexer and parser classifies braces (struct expression or block) and
@@ -56,7 +56,7 @@ The concepts are those of the C11 project, carried over one for one:
   `margin` (breaks the lines of a block that are longer). Keywords come in the keyword style of
   Isabelle (and its colour with `xcolor`); the antiquotations for terms and types in comments are
   set with the standard layout, any other antiquotation is an error there. The
-  language-independent part is `Doc_Listing.thy` of the engine, `../../Isabelle_Lex-Yacc`.
+  language-independent part is `Doc_Listing.thy` of the toolkit's base, `../Base`.
 * **Commands**: `microrust` (a source file), `microrust_body` (a uRust function
   body, as written between `FunctionBody \<lbrakk>` and `\<rbrakk>`: statements
   and a final expression, no braces), `microrust_expr`, `microrust_type`,
@@ -103,12 +103,13 @@ kept as opaque text.
 
 ## Building
 
-The session is independent of the other sessions of this repository: build it on
-its own, never together with them. Isabelle2026 is the supported version.
+The session is a sub-session of `PL_DocMod_Base` (`../Base`), which sits on the AFP's
+`Isabelle_Lex-Yacc`; the commands are run from the toolkit folder, whose `ROOTS` lists the base and
+all members. Isabelle2026 with the AFP is the supported version.
 
 ```sh
-isabelle build -d MicroRust MicroRust            # all theories and tests
-isabelle build -d MicroRust MicroRust_Manual     # the manual: manual/output/document.pdf
+isabelle build -d . MicroRust            # all theories and tests
+isabelle build -d . MicroRust_Manual     # the manual: manual/output/document.pdf
 ```
 
 The manual is generated, not stored in the repository: building
@@ -116,9 +117,9 @@ The manual is generated, not stored in the repository: building
 `output` folders are git-ignored). Building the session with `-c` regenerates it
 from scratch.
 
-`MicroRust/ROOTS` makes the manual's sub-session visible to `-d MicroRust`. To
+`MicroRust/ROOTS` makes the manual's sub-session visible to `-d .`. To
 work interactively, open a theory importing `MicroRust` with
-`isabelle jedit -d MicroRust -l MicroRust`.
+`isabelle jedit -d . -l MicroRust`.
 
 ## Tests
 
@@ -127,7 +128,7 @@ reads the uRust bodies of the AutoCorrode sources, if the environment variable
 `AUTOCORRODE_HOME` names a checkout of `github.com/awslabs/AutoCorrode`:
 
 ```sh
-AUTOCORRODE_HOME=/path/to/AutoCorrode isabelle build -d MicroRust MicroRust
+AUTOCORRODE_HOME=/path/to/AutoCorrode isabelle build -d . MicroRust
 ```
 
 It extracts every `\<lbrakk> ... \<rbrakk>` of the `.thy` files (962 in the

@@ -5,7 +5,7 @@ chapter AFP
 
    Generate the PDF with
 
-     isabelle build -d Golang1.27 Go_Manual
+     isabelle build -d . Go_Manual   (from the toolkit folder)
 
    which writes "manual/output/document.pdf" ("output" is git-ignored). The LaTeX sources are in
    "document/": "root.tex" (the same style as the C11 and occam 2 manuals, uses the
