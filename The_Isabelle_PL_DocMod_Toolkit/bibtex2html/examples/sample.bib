@@ -1,0 +1,70 @@
+This is a small, invented database for the tests and the demonstration of bibtex2html. Text
+outside of the objects is a comment, as in BibTeX.
+
+@string{lncs = "Lecture Notes in Computer Science"}
+@string{spring = {Springer}}
+@string{jfm = {Journal of Formal Methods}}
+
+@preamble{ "\newcommand{\noopsort}[1]{}" }
+
+% The proceedings first: the papers below inherit its fields through "crossref".
+@proceedings{fm2025,
+  title     = {Formal Methods: 27th International Symposium, {FM} 2025},
+  booktitle = {Formal Methods: 27th International Symposium, {FM} 2025},
+  editor    = {Ada Lovelace and Kurt G{\"o}del},
+  series    = lncs,
+  volume    = {15999},
+  publisher = spring,
+  year      = 2025
+}
+
+@inproceedings{doe.ea:2025,
+  author    = {Jane Doe and Jean-Fran{\c c}ois M{\"u}ller and Ludwig van der Berg},
+  title     = {Document Models for Programming Languages in {Isabelle/PIDE}},
+  crossref  = {fm2025},
+  pages     = {101--118},
+  doi       = {10.1007/978-3-000-00000-0_7},
+  file      = {Preprint:papers/doe-2025.pdf:PDF},
+  abstract  = {We show how lexers and parsers generated with ML-Lex and ML-Yacc turn
+               languages into \emph{document models}: hyperlinks, hovers and
+               antiquotations---all within the prover's IDE. Costs are $O(n \log n)$.}
+}
+
+@article{smith:2024,
+  author    = {Smith, John and {\O}stergaard, S{\o}ren and others},
+  title     = {On the Termination of {BibTeX} Styles},
+  journal   = jfm,
+  volume    = {12},
+  number    = {3},
+  pages     = {45--67},
+  month     = mar,
+  year      = {2024},
+  url       = {https://example.org/papers/smith2024},
+}
+
+@phdthesis{wolff:2023,
+  author    = {Wolff, Burkhart},
+  title     = {Parsing as a Service},
+  school    = {Universit{\'e} Paris-Saclay},
+  year      = {2023},
+  pdf       = {https://example.org/theses/parsing.pdf}
+}
+
+@techreport(roe:2022,
+  author      = "Richard Roe",
+  title       = "A Note on {\LaTeX} Accents: \'e, \`a, \^o, \~n, \v{s}, \ss",
+  institution = "Example Institute",
+  number      = "TR-2022-01",
+  year        = 2022
+)
+
+@misc{lee:2025,
+  author        = {Lee, Ann},
+  title         = {Antiquotations Everywhere},
+  eprint        = {2501.01234},
+  archiveprefix = {arXiv},
+  year          = {2025},
+  note          = {Preprint}
+}
+
+@comment{ an @comment: ignored, like the text between the objects }

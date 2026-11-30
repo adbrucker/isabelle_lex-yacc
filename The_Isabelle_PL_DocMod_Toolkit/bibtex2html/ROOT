@@ -1,0 +1,10 @@
+chapter AFP
+
+session "Bibtex2html" (AFP) = "PL_DocMod_Base" +
+  options [timeout = 1200]
+  theories
+    BibTeX (global)
+    Bibtex2html (global)
+    BibTeX_Tests
+    BibTeX_Cmd_Tests
+    BibTeX_Listing_Tests

@@ -18,6 +18,7 @@ family), through the adapter in [`Base`](Base), and follow the design of Isabell
 | `Golang1.27/`   | Go 1.27                           | `Golang1_27`    | `Go_Manual`        |
 | `Java25/`       | Java 25                           | `Java25`        | `Java_Manual`      |
 | `ARM_CortexM7/` | ARM Cortex-M7 (Thumb-2, GNU `as`) | `ARM_CortexM7`  | `ARM_Manual`       |
+| `bibtex2html/`  | BibTeX databases, to HTML         | `Bibtex2html`   | (README only)      |
 
 Each folder has its own `README.md` with the details of that front-end.
 
@@ -72,7 +73,7 @@ AFP's `Isabelle_Lex-Yacc`, used unchanged. The base holds what the members share
 
 ## Building
 
-[`ROOTS`](ROOTS) in this folder lists the base and the eight members (the member folders list
+[`ROOTS`](ROOTS) in this folder lists the base and the members (the member folders list
 their manual sub-sessions in their own `ROOTS`), so one `-d` reaches every session. The AFP must be
 registered as a component of Isabelle (`isabelle components -u <AFP>/thys`). From this folder:
 
