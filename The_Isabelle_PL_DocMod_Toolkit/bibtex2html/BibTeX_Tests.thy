@@ -144,11 +144,14 @@ subsection\<open>Links\<close>
 ML\<open>
 val _ = check "JabRef file" (Bibtex_Html.file_links "Preprint:papers/a.pdf:PDF" = [("PDF", "papers/a.pdf")])
 val _ = check "Mendeley file" (Bibtex_Html.file_links ":C\\:/x.pdf:pdf" = [("PDF", "C:/x.pdf")])
+val _ = check "plain URL as file"
+          (Bibtex_Html.file_links "http://a.b/p.ps.gz" = [("PS", "http://a.b/p.ps.gz")])
 val _ = check "two files"
           (length (Bibtex_Html.file_links "a:a.pdf:PDF;b:b.ps:PS") = 2)
 val _ = check "url text" (Bibtex_Html.url_text "{https://a.b/x\\_y\\%20}" = "https://a.b/x_y%20")
 val _ = check "relative" (Bibtex_Html.relative "../" "p.pdf" = "../p.pdf" andalso
                           Bibtex_Html.relative "../" "https://x" = "https://x" andalso
+                          Bibtex_Html.relative "../" "//a.b/p" = "https://a.b/p" andalso
                           Bibtex_Html.relative "../" "/abs/p.pdf" = "file:///abs/p.pdf")
 \<close>
 

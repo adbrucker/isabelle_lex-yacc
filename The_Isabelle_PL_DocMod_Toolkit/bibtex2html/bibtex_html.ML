@@ -410,9 +410,9 @@ type entry =
    earlier ones; an undefined macro is empty, as in BibTeX). *)
 fun value_text (strings : string -> Position.T A.value option) (v : Position.T A.value) =
   let
-    fun piece depth (A.Braced (s, _)) = s
-      | piece depth (A.Quoted (s, _)) = s
-      | piece depth (A.Number (s, _)) = s
+    fun piece _ (A.Braced (s, _)) = s
+      | piece _ (A.Quoted (s, _)) = s
+      | piece _ (A.Number (s, _)) = s
       | piece depth (A.Macro id) =
           if depth > 32 then ""
           else (case strings (A.canonical (A.ident_name id)) of
@@ -498,14 +498,27 @@ fun url_text s =
 fun has_scheme u =
   exists (fn p => String.isPrefix p u) ["http://", "https://", "ftp://", "file:", "mailto:"]
 
-(* A path or URL relative to the page, seen from a page "prefix" deeper (the abstract pages). *)
+(* A path or URL relative to the page, seen from a page "prefix" deeper (the abstract pages);
+   "//host/..." is a URL without its scheme. *)
 fun relative prefix u =
   if has_scheme u orelse String.isPrefix "#" u then u
+  else if String.isPrefix "//" u then "https:" ^ u
   else if String.isPrefix "/" u then "file://" ^ u
   else prefix ^ u
 
-(* The "file" field of JabRef and Mendeley: "description:path:type;..." with "\:" for ":". *)
+(* The label of a link to a file, after its extension. *)
+fun file_label path =
+  let val p = BibTeX_Ast.canonical path
+  in
+    if String.isSuffix ".pdf" p then "PDF"
+    else if String.isSuffix ".ps" p orelse String.isSuffix ".ps.gz" p then "PS"
+    else "File"
+  end
+
+(* The "file" field of JabRef and Mendeley: "description:path:type;..." with "\:" for ":".
+   Many databases have a plain URL there instead. *)
 fun file_links s =
+  if has_scheme s then [(file_label s, s)] else
   let
     (* "keep": the escapes are kept (for a later split at another separator) *)
     fun split_unescaped keep sep str =
