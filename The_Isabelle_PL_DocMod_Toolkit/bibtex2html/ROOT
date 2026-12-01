@@ -8,3 +8,8 @@ session "Bibtex2html" (AFP) = "PL_DocMod_Base" +
     BibTeX_Tests
     BibTeX_Cmd_Tests
     BibTeX_Listing_Tests
+
+session "Bibtex2html_Examples" (AFP) in "examples" = "Bibtex2html" +
+  options [timeout = 1200]
+  theories
+    Wolff

@@ -68,7 +68,7 @@ conversions (`latex_to_html`, `names`, `page`, `css`).
 | `bibtex_html.ML`, `Bibtex2html.thy` | the conversion to HTML and the command `bibtex2html` |
 | `BibTeX_Tests.thy`, `BibTeX_Cmd_Tests.thy`, `BibTeX_Listing_Tests.thy` | tests |
 | `examples/sample.bib` | an invented database; the tests turn it into `output/sample.html` |
-| `examples/wolff.bib` | a real-world database (B. Wolff's publications), for trying the tools |
+| `examples/wolff.bib`, `examples/Wolff.thy` | a real-world database (B. Wolff's publications) and the session `Bibtex2html_Examples` that checks it and writes `output/wolff.html` |
 
 ## Building
 
@@ -79,3 +79,11 @@ isabelle build -d . Bibtex2html
 ```
 
 The tests write `output/sample.html` (git-ignored); open it in a browser to see the result.
+The real-world example is a session of its own, so that the tests do not depend on it:
+
+```sh
+isabelle build -d . Bibtex2html_Examples
+```
+
+writes `output/wolff.html`; opened in Isabelle/jEdit, `examples/Wolff.thy` shows the warnings on
+the database at their positions.
