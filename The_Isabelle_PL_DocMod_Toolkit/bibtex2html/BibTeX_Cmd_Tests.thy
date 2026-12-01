@@ -177,4 +177,21 @@ reset_benv
 
 ML\<open>val _ = check "reset" (count_entries \<^theory> = 0)\<close>
 
+subsection\<open>Warnings\<close>
+
+text\<open>Warnings do not stop the reading. A paper filed as \<^verbatim>\<open>@proceedings\<close> (it has authors and
+  a \<^verbatim>\<open>booktitle\<close>) gets a warning - expected here:\<close>
+
+bibtex\<open>
+@proceedings{w:2023,
+  author    = {Doe, Jane},
+  editor    = {Roe, Richard},
+  title     = {A Paper},
+  booktitle = {Proceedings of the Conference},
+  year      = 2023
+}
+\<close>
+
+ML\<open>val _ = check "a warning is no error" (count_entries \<^theory> = 1)\<close>
+
 end

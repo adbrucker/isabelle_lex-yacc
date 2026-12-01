@@ -30,7 +30,9 @@ text\<open>
   \<^item> \<^bold>\<open>Checks.\<close> A field given twice is a warning (BibTeX ignores the second); a field the
     standard styles require for the type of the entry (\<^verbatim>\<open>journal\<close> for an \<^verbatim>\<open>@article\<close>, \<open>\<dots>\<close>)
     is a warning if it is missing - looking also at the entry of its \<^verbatim>\<open>crossref\<close>, from which it
-    inherits.
+    inherits. A \<^verbatim>\<open>@proceedings\<close> with an \<^verbatim>\<open>author\<close>, or with a \<^verbatim>\<open>booktitle\<close> that is not
+    (a part of) its title, is a warning: it is most likely a paper in the volume, an
+    \<^verbatim>\<open>@inproceedings\<close>.
   \<^item> \<^bold>\<open>Closest context and navigation\<close> as in the other front-ends, on a tree of three levels: the
     database (\<open>Bib\<close>), its objects (\<open>Object\<close>), the fields of an entry (\<open>Fld\<close>). A comment before
     an object is attached to it, a comment before a field to the field; \<^verbatim>\<open>u\<close> goes from a field
@@ -283,6 +285,30 @@ fun check_entry benv keys (A.Entry {kind, key, fields, ...}) =
                         ("Entry " ^ quote (A.ident_name key) ^ " of type " ^ quote type_name ^
                          " has no " ^ space_implode " or " (map quote alts) ^ " field"))
                  reqs)
+        (* A volume has editors and a title. An "author", or a "booktitle" that is not (a part
+           of) the title - dblp gives volumes their acronym as booktitle - point to a paper in
+           it. The texts are compared on their letters and digits, without regard to case. *)
+        val _ =
+          if type_name <> "proceedings" then ()
+          else
+            let
+              fun letters v =
+                String.translate (fn c => if Char.isAlphaNum c then String.str (Char.toLower c)
+                                          else "") (plain_text v)
+              val title = the_default "" (Option.map letters (A.lookup_field fields "title"))
+              val by_author = is_some (A.lookup_field fields "author")
+              val by_booktitle =
+                (case A.lookup_field fields "booktitle" of
+                   SOME v => not (String.isSubstring (letters v) title)
+                 | NONE => false)
+              val ns = (if by_author then ["\"author\""] else []) @
+                       (if by_booktitle then ["a \"booktitle\" other than its title"] else [])
+            in
+              if null ns then ()
+              else warn (A.pos_of_ident key)
+                     ("Entry " ^ quote (A.ident_name key) ^ " of type \"proceedings\" has " ^
+                      space_implode " and " ns ^ " - a paper in proceedings is an \"inproceedings\"")
+            end
       in () end
   | check_entry _ _ _ = ()
 
