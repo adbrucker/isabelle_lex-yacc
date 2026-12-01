@@ -168,6 +168,19 @@ in
   val _ = check "abstract page" (String.isSubstring "<em>document models</em>" abstract andalso
                                  String.isSubstring "href=\"../papers/doe-2025.pdf\"" abstract andalso
                                  String.isSubstring "@inproceedings{doe.ea:2025," abstract)
+  val _ = check "BibTeX links"
+            (has "href=\"sample_bibtexs/doe.ea_2025.bib\">BibTeX</a>" andalso
+             has "href=\"sample_bibtexs/smith_2024.bib\">BibTeX</a>" andalso
+             String.isSubstring "href=\"../sample_bibtexs/doe.ea_2025.bib\">BibTeX</a>" abstract)
+  (* the BibTeX file of an entry is a database of its own: the strings it uses, the entry, its
+     crossref *)
+  val snippet = File.read (Path.append dir \<^path>\<open>sample_bibtexs/doe.ea_2025.bib\<close>)
+  val _ = check "BibTeX file"
+            (case parse snippet of
+               [BibTeX_Ast.String {name = n1, ...}, BibTeX_Ast.String {name = n2, ...},
+                BibTeX_Ast.Entry {key = k1, ...}, BibTeX_Ast.Entry {key = k2, ...}] =>
+                 map BibTeX_Ast.ident_name [n1, n2, k1, k2] = ["lncs", "spring", "doe.ea:2025", "fm2025"]
+             | _ => false)
 end
 \<close>
 

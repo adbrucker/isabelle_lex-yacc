@@ -452,6 +452,37 @@ fun resolve {strings, entry} index (obj as A.Entry {kind, key, fields, ...}) =
       end
   | resolve _ _ _ = NONE
 
+(* The BibTeX source of an entry as a database of its own: the string definitions it uses
+   (those they use first; the months are predefined in every style), the entry, and the entry
+   its "crossref" names (after it, as BibTeX wants). *)
+fun snippet {strings, entry} (e : entry) =
+  let
+    val months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov",
+                  "dec"]
+    fun fields_of (A.Entry {fields, ...}) = fields
+      | fields_of _ = []
+    fun macros v =
+      map_filter (fn A.Macro id => SOME (A.canonical (A.ident_name id)) | _ => NONE) v
+    val target =
+      (case A.lookup_field (fields_of (#object e)) "crossref" of
+         SOME v => entry (Symbol.trim_blanks (value_text strings v))
+       | NONE => NONE)
+    val objs = #object e :: the_list target
+    (* depth first, a definition after those it uses; "path" guards against cycles *)
+    fun visit path n acc =
+      if member (op =) acc n orelse member (op =) path n orelse member (op =) months n then acc
+      else
+        (case strings n of
+           SOME v => n :: fold (visit (n :: path)) (macros v) acc
+         | NONE => acc)
+    val names = rev (fold (visit []) (maps (maps (macros o A.field_value) o fields_of) objs) [])
+    val defs =
+      map (fn n => "@string{" ^ n ^ " = " ^ BibTeX_Pp.pp_value (the (strings n)) ^ "}\n") names
+  in
+    String.concat defs ^ (if null defs then "" else "\n") ^
+    space_implode "\n\n" (map BibTeX_Pp.pp_object objs) ^ "\n"
+  end
+
 (* A field, its white space normalized (values are often broken over several lines). *)
 fun field (e : entry) name =
   Option.map (space_implode " " o String.tokens Char.isSpace) (AList.lookup (op =) (#fields e) name)
@@ -543,7 +574,7 @@ fun file_links s =
           | [] => NONE))
   end
 
-fun links prefix (e : entry) abstract_href =
+fun links prefix (e : entry) abstract_href bibtex_href =
   let
     fun opt name f = (case field e name of SOME v => f (url_text v) | NONE => [])
     val doi =
@@ -567,7 +598,8 @@ fun links prefix (e : entry) abstract_href =
          SOME v => map (fn (label, path) => (label, relative prefix path)) (file_links v)
        | NONE => [])
     val abstract = (case abstract_href of SOME h => [("Abstract", h)] | NONE => [])
-  in doi @ url @ arxiv @ pdf @ ps @ slides @ files @ abstract end
+    val bibtex = (case bibtex_href of SOME h => [("BibTeX", h)] | NONE => [])
+  in doi @ url @ arxiv @ pdf @ ps @ slides @ files @ abstract @ bibtex end
 
 
 (** The HTML of an entry **)
@@ -652,7 +684,7 @@ fun venue person (e : entry) =
 
 (* One entry, laid out as dblp does: the coloured square of its kind and its number, a row of
    links, then authors, and on the next line title, venue, pages and year. *)
-fun entry_html {prefix, number, abstract_href, person} (e : entry) =
+fun entry_html {prefix, number, abstract_href, bibtex_href, person} (e : entry) =
   let
     val (letter, group) = category (#kind e)
     val id = safe_name (#key e)
@@ -664,7 +696,7 @@ fun entry_html {prefix, number, abstract_href, person} (e : entry) =
     val year = the_default "" (Option.map latex_to_html (field e "year"))
     val note = Option.map latex_to_html (field e "note")
     val link_html =
-      links prefix e abstract_href
+      links prefix e abstract_href bibtex_href
       |> map (fn (label, href) =>
            "<a class=\"btn\" href=\"" ^ escape href ^ "\">" ^ escape label ^ "</a>")
       |> space_implode " "
@@ -766,9 +798,10 @@ fun numbered (entries : entry list) =
     val (numbered, _) = fold_map (fn e => fn counts => number (e, counts)) chrono []
   in rev numbered end
 
-(* "abstract_href key": the link to the abstract page of an entry (relative to the main page),
-   if it has one; "person": the name to set darker, if any. *)
-fun page {title, css_href, abstract_href, person} (entries : entry list) =
+(* "abstract_href key", "bibtex_href key": the links to the abstract page and to the BibTeX
+   source of an entry (relative to the main page), if it has them; "person": the name to set
+   darker, if any. *)
+fun page {title, css_href, abstract_href, bibtex_href, person} (entries : entry list) =
   let
     val items = numbered entries
     val present = distinct (op =) (map (fn (e, _) => #1 (category (#kind e))) items)
@@ -791,7 +824,7 @@ fun page {title, css_href, abstract_href, person} (entries : entry list) =
           let val y = year_label e in
             (if SOME y = prev then "" else "<li class=\"year\">" ^ y ^ "</li>\n") ^
             entry_html {prefix = "", number = n, abstract_href = abstract_href (#key e),
-                        person = person} e ^
+                        bibtex_href = bibtex_href (#key e), person = person} e ^
             body (SOME y) rest
           end
   in
@@ -803,13 +836,14 @@ fun page {title, css_href, abstract_href, person} (entries : entry list) =
   end
 
 (* The page of an abstract, one directory below the main page: the entry, its abstract and its
-   BibTeX source. *)
-fun abstract_page {title, css_href, back_href, number, person} (e : entry) =
+   BibTeX source ("bibtex_href": the link to that source as a file, relative to this page). *)
+fun abstract_page {title, css_href, back_href, bibtex_href, number, person} (e : entry) =
   head (title ^ ": " ^ #key e) css_href ^
   "<header class=\"head\"><h1>" ^ escape title ^ "</h1><p><a href=\"" ^
   escape back_href ^ "\">&larr; all publications</a></p></header>\n<main>\n" ^
   "<ul class=\"publ-list\">\n" ^
-  entry_html {prefix = "../", number = number, abstract_href = NONE, person = person} e ^
+  entry_html {prefix = "../", number = number, abstract_href = NONE, bibtex_href = bibtex_href,
+              person = person} e ^
   "</ul>\n" ^
   "<section class=\"abstract\"><h2>Abstract</h2>\n<p>" ^
   latex_to_html (the_default "" (field e "abstract")) ^ "</p></section>\n" ^

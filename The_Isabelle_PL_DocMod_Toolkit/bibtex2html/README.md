@@ -22,7 +22,9 @@ conversion to HTML in the style of the [dblp](https://dblp.org) computer science
   page set darker, the others grey), bold title, venue, pages, year, note. A row of small links
   leads to what the fields name: `doi`, `url`, `eprint` with `archiveprefix =
   arXiv`, `pdf`, `ps`, `slides`, `file` (JabRef/Mendeley format). An entry with an `abstract`
-  gets a page of its own (the entry, the abstract, its BibTeX source), linked from the list. The
+  gets a page of its own (the entry, the abstract, its BibTeX source), linked from the list. Every
+  entry links to its BibTeX source as a file, a database of its own (the `@string`s it uses, the
+  entry, its `crossref`). The
   LaTeX of the values (accents, special letters, `\emph` and friends, dashes, quotes, ties,
   `\url`, `\href`, simple math) is converted to HTML; `crossref` fields are inherited.
 * **Document antiquotation** `@{bibtex [options] "<text>"}` with the options of the family
@@ -35,7 +37,7 @@ conversion to HTML in the style of the [dblp](https://dblp.org) computer science
 | `bibtex ‹...›` | read a database written in the theory, check it, add its entries to `benv` |
 | `bibtex_load "f.bib"` | the same for a file (Isabelle's own `bibtex_file` is a different command) |
 | `bibtex_reject ‹...›` | succeeds if the text is *not* a database (negative tests) |
-| `bibtex2html [title = "...", person = "..."] "path" [exports "Thy#0" ...]` | writes `path.html`, `path.css` and `path_abstracts/*.html` |
+| `bibtex2html [title = "...", person = "..."] "path" [exports "Thy#0" ...]` | writes `path.html`, `path.css`, `path_abstracts/*.html` and `path_bibtexs/*.bib` |
 | `bibtex_export [verbatim] "path" exports "Thy#0" ...` | writes stored databases back as `path.bib` |
 | `reset_benv`, `set_benv_default`, `setup_backend ‹f›` | as in the other members |
 

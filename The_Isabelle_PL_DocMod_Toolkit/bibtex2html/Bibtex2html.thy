@@ -24,7 +24,10 @@ text\<open>
   \<^item> \<^verbatim>\<open>path.html\<close>, the list of the entries, grouped by year, newest first;
   \<^item> \<^verbatim>\<open>path.css\<close>, the style sheet (light and dark);
   \<^item> \<^verbatim>\<open>path_abstracts/key.html\<close>, for every entry with an \<^verbatim>\<open>abstract\<close> field: the entry, its abstract
-    and its BibTeX source; the entry on the main page links to it.
+    and its BibTeX source; the entry on the main page links to it;
+  \<^item> \<^verbatim>\<open>path_bibtexs/key.bib\<close>, for every entry: its BibTeX source as a database of its own - the
+    string definitions it uses, the entry and the entry its \<^verbatim>\<open>crossref\<close> names; the entry links
+    to it.
   An entry links to what its fields name: \<^verbatim>\<open>doi\<close>, \<^verbatim>\<open>url\<close>, \<^verbatim>\<open>eprint\<close> (arXiv), \<^verbatim>\<open>pdf\<close>, \<^verbatim>\<open>ps\<close>,
   \<^verbatim>\<open>slides\<close> and \<^verbatim>\<open>file\<close> (in the format of JabRef and Mendeley); a relative path is relative to the
   page.
@@ -66,7 +69,8 @@ fun resolve thy objs =
   let val r = resolver thy
   in map_filter I (map_index (fn (i, obj) => Bibtex_Html.resolve r i obj) objs) end
 
-(* Writes the page, the style sheet and the abstract pages; returns the paths written. *)
+(* Writes the page, the style sheet, the abstract pages and the BibTeX sources; returns the
+   paths written. *)
 fun write thy {path, title, person} (entries : Bibtex_Html.entry list) =
   let
     val base = Path.append (Resources.master_directory thy) (Path.explode path)
@@ -77,13 +81,15 @@ fun write thy {path, title, person} (entries : Bibtex_Html.entry list) =
     fun abstract_file key = abstracts ^ "/" ^ Bibtex_Html.safe_name key ^ ".html"
     fun abstract_href key =
       if exists (fn e => #key e = key) with_abstract then SOME (abstract_file key) else NONE
+    val bibtexs = name ^ "_bibtexs"
+    fun bibtex_file key = bibtexs ^ "/" ^ Bibtex_Html.safe_name key ^ ".bib"
     val numbers = Bibtex_Html.numbered entries
     val _ = Isabelle_System.make_directory dir
     val html_path = Path.append dir (Path.basic (name ^ ".html"))
     val css_path = Path.append dir (Path.basic (name ^ ".css"))
     val _ = File.write html_path
       (Bibtex_Html.page {title = title, css_href = name ^ ".css", abstract_href = abstract_href,
-                         person = person} entries)
+                         bibtex_href = SOME o bibtex_file, person = person} entries)
     val _ = File.write css_path Bibtex_Html.css
     val _ = if null with_abstract then ()
             else ignore (Isabelle_System.make_directory (Path.append dir (Path.basic abstracts)))
@@ -97,22 +103,31 @@ fun write thy {path, title, person} (entries : Bibtex_Html.entry list) =
             (Bibtex_Html.abstract_page
                {title = title, css_href = "../" ^ name ^ ".css",
                 back_href = "../" ^ name ^ ".html#" ^ Bibtex_Html.safe_name (#key e),
+                bibtex_href = SOME ("../" ^ bibtex_file (#key e)),
                 number = number, person = person} e)
         in p end)
-  in html_path :: css_path :: abstract_paths end
+    val r = resolver thy
+    val _ = if null entries then ()
+            else ignore (Isabelle_System.make_directory (Path.append dir (Path.basic bibtexs)))
+    val bibtex_paths =
+      entries |> map (fn e =>
+        let val p = Path.append dir (Path.explode (bibtex_file (#key e)))
+        in File.write p (Bibtex_Html.snippet r e); p end)
+  in html_path :: css_path :: abstract_paths @ bibtex_paths end
 
 fun generate thy {path, title, person} objs =
   let
     val entries = resolve thy objs
     val written = write thy {path = path, title = title, person = person} entries
+    val n_abstracts = length (filter (fn e => is_some (Bibtex_Html.field e "abstract")) entries)
+    fun plural n s = Int.toString n ^ " " ^ s ^ (if n = 1 then "" else "s")
     val _ =
       writeln ("bibtex2html: " ^ Int.toString (length entries) ^ " entr" ^
                (if length entries = 1 then "y" else "ies") ^ " written to " ^
                Path.print (hd written) ^
-               (case length written - 2 of
-                  0 => ""
-                | n => " (and " ^ Int.toString n ^ " abstract page" ^
-                       (if n = 1 then "" else "s") ^ ")"))
+               (if null entries then ""
+                else " (and " ^ plural n_abstracts "abstract page" ^ ", " ^
+                     plural (length entries) "BibTeX file" ^ ")"))
   in written end
 
 val options =
